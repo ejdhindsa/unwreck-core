@@ -1,6 +1,7 @@
-import { scales } from '../source/color'
+import { type Palette, palettes } from '../source/color'
 import { breakpoint, z } from '../source/layout'
 import { duration, easing } from '../source/motion'
+import { DEFAULT_PALETTE, type PaletteName } from '../source/palette-names'
 import { radius } from '../source/radius'
 import { shadow } from '../source/shadow'
 import { space } from '../source/space'
@@ -10,12 +11,13 @@ import { accentPattern, semanticDark, semanticLight } from './semantic'
 export type Theme = 'light' | 'dark'
 export const THEMES = ['light', 'dark'] as const
 
-export type ScaleName = keyof typeof scales
-export const scaleNames = Object.keys(scales) as ScaleName[]
+export type ScaleName = keyof Palette
+export const scaleNames = Object.keys(palettes[DEFAULT_PALETTE]) as ScaleName[]
 
 export const patternScales = scaleNames
 
-export const neutralHue = Math.round(scales.neutral.hue * 100) / 100
+export const neutralHue = (palette: PaletteName = DEFAULT_PALETTE): number =>
+  Math.round(palettes[palette].neutral.hue * 100) / 100
 
 const roundDecimals = (cssValue: string): string => {
   return cssValue.replace(/\d+\.\d+/g, (matched) => {
@@ -23,8 +25,9 @@ const roundDecimals = (cssValue: string): string => {
   })
 }
 
-function getScale(scaleName: string) {
-  const scale = (scales as Record<string, (typeof scales)[ScaleName] | undefined>)[scaleName]
+function getScale(scaleName: string, palette: PaletteName) {
+  const scales: Record<string, Palette[ScaleName] | undefined> = palettes[palette]
+  const scale = scales[scaleName]
 
   if (!scale) {
     throw new Error(`Unknown scale "${scaleName}". Available scales are: ${scaleNames.join(', ')}`)
@@ -33,8 +36,13 @@ function getScale(scaleName: string) {
   return scale
 }
 
-export function step(scaleName: string, stepNumber: number, theme: Theme): string {
-  const scaleRamp = theme === 'light' ? getScale(scaleName).light : getScale(scaleName).dark
+export function step(
+  scaleName: string,
+  stepNumber: number,
+  theme: Theme,
+  palette: PaletteName = DEFAULT_PALETTE,
+): string {
+  const scaleRamp = getScale(scaleName, palette)[theme]
 
   const stepValue = scaleRamp[stepNumber - 1]
 
@@ -45,15 +53,19 @@ export function step(scaleName: string, stepNumber: number, theme: Theme): strin
   return roundDecimals(stepValue)
 }
 
-export function ink(scaleName: string, theme: Theme): string {
-  const colorScale = getScale(scaleName)
+export function ink(
+  scaleName: string,
+  theme: Theme,
+  palette: PaletteName = DEFAULT_PALETTE,
+): string {
+  const colorScale = getScale(scaleName, palette)
   const solidColor = theme === 'light' ? colorScale.onSolidLight : colorScale.onSolidDark
 
   return roundDecimals(solidColor)
 }
 
-function controlBorder(scaleName: string, theme: Theme): string {
-  const colorScale = getScale(scaleName)
+function controlBorder(scaleName: string, theme: Theme, palette: PaletteName): string {
+  const colorScale = getScale(scaleName, palette)
 
   return roundDecimals(
     theme === 'light' ? colorScale.controlBorderLight : colorScale.controlBorderDark,
@@ -74,13 +86,17 @@ export const accentTokenNames: string[] = patternScales.flatMap((scale) => {
 
 export const semanticNames: string[] = [...baseSemanticNames, ...accentTokenNames]
 
-export function resolve(tokenName: string, theme: Theme = 'light'): string {
+export function resolve(
+  tokenName: string,
+  theme: Theme = 'light',
+  palette: PaletteName = DEFAULT_PALETTE,
+): string {
   const mapReference = getSemanticMap(theme)[tokenName]
 
   if (mapReference) {
     const [scaleName, stepNumber] = mapReference.split('.')
     if (scaleName && stepNumber === 'control') {
-      return controlBorder(scaleName, theme)
+      return controlBorder(scaleName, theme, palette)
     }
 
     const parsedStep = Number(stepNumber)
@@ -89,7 +105,7 @@ export function resolve(tokenName: string, theme: Theme = 'light'): string {
         `Invalid semantic mapping "${mapReference}" for token "${tokenName}" (expected format: "scale.step").`,
       )
     }
-    return step(scaleName, parsedStep, theme)
+    return step(scaleName, parsedStep, theme, palette)
   }
 
   // Accent patterns resolve as [scale]-[suffix] (e.g. brand-solid).
@@ -107,29 +123,35 @@ export function resolve(tokenName: string, theme: Theme = 'light'): string {
       const targetStep = accentPattern[parsedSuffix as keyof typeof accentPattern]
 
       if (targetStep === 'ink') {
-        return ink(parsedScale, theme)
+        return ink(parsedScale, theme, palette)
       }
-      return step(parsedScale, targetStep, theme)
+      return step(parsedScale, targetStep, theme, palette)
     }
   }
 
   throw new Error(`Unknown token "${tokenName}".`)
 }
 
-export function primitiveColorVars(theme: Theme): Record<string, string> {
+export function primitiveColorVars(
+  theme: Theme,
+  palette: PaletteName = DEFAULT_PALETTE,
+): Record<string, string> {
   const variables: Record<string, string> = {}
 
   for (const scaleName of scaleNames) {
     for (let stepNumber = 1; stepNumber <= 12; stepNumber++) {
-      variables[`--uw-${scaleName}-${stepNumber}`] = step(scaleName, stepNumber, theme)
+      variables[`--uw-${scaleName}-${stepNumber}`] = step(scaleName, stepNumber, theme, palette)
     }
   }
 
   return variables
 }
 
-export function shadowVars(theme: Theme): Record<string, string> {
-  const activeShadows = shadow(neutralHue)[theme]
+export function shadowVars(
+  theme: Theme,
+  palette: PaletteName = DEFAULT_PALETTE,
+): Record<string, string> {
+  const activeShadows = shadow(neutralHue(palette))[theme]
 
   return {
     '--uw-shadow-sm': activeShadows.sm,
@@ -161,14 +183,19 @@ export function staticVars(): Record<string, string> {
   }
 }
 
-export function semanticVars(theme: Theme): Record<string, string> {
+export function semanticVars(
+  theme: Theme,
+  palette: PaletteName = DEFAULT_PALETTE,
+): Record<string, string> {
   const variables: Record<string, string> = {}
 
   // e.g. --uw-fg-muted: var(--uw-neutral-11)
   for (const [tokenName, mapReference] of Object.entries(getSemanticMap(theme))) {
     const [scaleName, stepNumber] = mapReference.split('.')
     variables[`--uw-${tokenName}`] =
-      stepNumber === 'control' ? resolve(tokenName, theme) : `var(--uw-${scaleName}-${stepNumber})`
+      stepNumber === 'control'
+        ? resolve(tokenName, theme, palette)
+        : `var(--uw-${scaleName}-${stepNumber})`
   }
 
   for (const scaleName of patternScales) {
@@ -176,7 +203,9 @@ export function semanticVars(theme: Theme): Record<string, string> {
       const targetStep = accentPattern[suffix]
 
       variables[`--uw-${scaleName}-${suffix}`] =
-        targetStep === 'ink' ? ink(scaleName, theme) : `var(--uw-${scaleName}-${targetStep})`
+        targetStep === 'ink'
+          ? ink(scaleName, theme, palette)
+          : `var(--uw-${scaleName}-${targetStep})`
     }
   }
 

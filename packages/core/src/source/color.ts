@@ -1,12 +1,27 @@
-import { buildScale } from '../generate/scale'
+import { buildScale, type LightnessRamps, type ScaleInput } from '../generate/scale'
+import type { PaletteName } from './palette-names'
 
-const BRAND = '#439124'
+interface PaletteInput {
+  brand: ScaleInput
+  neutral?: ScaleInput
+  lightness?: LightnessRamps
+}
 
-export const scales = {
-  neutral: buildScale('neutral', { anchor: BRAND, chromaScale: 0.055 }),
-  brand: buildScale('brand', { anchor: BRAND }),
-  success: buildScale('success', { anchor: '#12A150', onSolid: 'dark' }),
-  warning: buildScale('warning', { anchor: '#D9A000', onSolid: 'dark' }),
-  danger: buildScale('danger', { anchor: '#D62C2C', onSolid: 'light' }),
-  info: buildScale('info', { anchor: '#2E7FD4', onSolid: 'light' }),
+const buildPalette = ({
+  brand,
+  neutral = { ...brand, chromaScale: 0.055 },
+  lightness,
+}: PaletteInput) => ({
+  neutral: buildScale('neutral', neutral, lightness),
+  brand: buildScale('brand', brand, lightness),
+  success: buildScale('success', { anchor: '#12A150', onSolid: 'dark' }, lightness),
+  warning: buildScale('warning', { anchor: '#D9A000', onSolid: 'dark' }, lightness),
+  danger: buildScale('danger', { anchor: '#D62C2C', onSolid: 'light' }, lightness),
+  info: buildScale('info', { anchor: '#2E7FD4', onSolid: 'light' }, lightness),
+})
+
+export type Palette = ReturnType<typeof buildPalette>
+
+export const palettes: Record<PaletteName, Palette> = {
+  unmown: buildPalette({ brand: { anchor: '#439124' } }),
 }

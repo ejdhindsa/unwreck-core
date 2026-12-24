@@ -21,7 +21,7 @@ export function emitTs(): string {
     return `    ${themeName}: {\n${formatObjectEntries(tokens, 6)}\n    },`
   }).join('\n')
 
-  const activeShadows = shadow(neutralHue)
+  const activeShadows = shadow(neutralHue())
 
   const shadowBlocks = THEMES.map((themeName) => {
     const entries = Object.entries(activeShadows[themeName])
