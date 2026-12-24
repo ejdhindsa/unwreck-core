@@ -9,7 +9,7 @@ export interface LightnessRamps {
   dark: LightnessRamp
 }
 
-const DEFAULT_LIGHTNESS: LightnessRamps = {
+export const DEFAULT_LIGHTNESS: LightnessRamps = {
   light: [0.994, 0.98, 0.956, 0.933, 0.908, 0.88, 0.842, 0.78, null, null, 0.47, 0.305],
   dark: [0.178, 0.213, 0.256, 0.29, 0.323, 0.365, 0.428, 0.54, null, null, 0.77, 0.948],
 }
@@ -33,6 +33,8 @@ export interface ScaleInput {
   darkAnchor?: string
   onSolid?: 'light' | 'dark' | 'auto'
   chromaScale?: number
+  // One factor per step, for a dark theme whose surfaces carry a visible tint.
+  darkChroma?: number[]
 }
 
 interface ContrastResult {
@@ -219,7 +221,7 @@ export function buildScale(
     scaleInput,
     darkAnchor,
     lightness.dark,
-    CHROMA_SCALE_DARK,
+    scaleInput.darkChroma ?? CHROMA_SCALE_DARK,
   )
 
   return {

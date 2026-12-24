@@ -11,8 +11,10 @@ const fluid = (min: number, max: number) => {
 
 export const fontRoles = ['sans', 'display', 'mono'] as const
 
-// JetBrains Mono ships in fonts.css. Ubuntu Mono does not, so apps load it themselves.
+// Apps load the first font of each stack themselves. The fallbacks after it ship in fonts.css.
 export const paletteFonts: Partial<Record<PaletteName, string>> = {
+  unburnt:
+    "'IBM Plex Sans Variable', 'IBM Plex Sans', 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif",
   unlit: "'Ubuntu Mono', 'JetBrains Mono Variable', 'JetBrains Mono Fallback', monospace",
 }
 
