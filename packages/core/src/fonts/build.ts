@@ -1,11 +1,14 @@
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { create, type Font } from 'fontkit'
+import subsetFont from 'subset-font'
 
 interface FontRole {
   role: 'sans' | 'display' | 'mono'
   family: string
   file: string
   weight: string
+  pinnedAxes?: Record<string, number>
   fallback: {
     name: string
     local: string
@@ -23,6 +26,8 @@ const FONT_DEFINITIONS: FontRole[] = [
     family: 'Inter Variable',
     file: 'Inter.woff2',
     weight: '100 900',
+    // Browsers set opsz from the font size, which turns large text into Inter Display.
+    pinnedAxes: { opsz: 14 },
     fallback: {
       name: 'Inter Fallback',
       local: 'Arial',
@@ -65,6 +70,9 @@ const FONT_DEFINITIONS: FontRole[] = [
   },
 ]
 
+// Copyright, license and license URL: the OFL requires them to stay with the font.
+const LICENSE_NAME_IDS = [0, 13, 14]
+
 const quoteFontName = (fontName: string) => `'${fontName}'`
 
 function generateFontFaceCss(fontConfig: FontRole): string {
@@ -97,29 +105,32 @@ function generateFontFaceCss(fontConfig: FontRole): string {
 `
 }
 
-export function buildFonts(packageRoot: string): void {
-  const sourceDir = join(packageRoot, 'fonts')
-  const outputDir = join(packageRoot, 'dist', 'fonts')
+function pinAxes(font: Buffer, pinnedAxes: Record<string, number>): Promise<Buffer> {
+  const everyCharacter = String.fromCodePoint(...(create(font) as Font).characterSet)
 
+  return subsetFont(font, everyCharacter, {
+    targetFormat: 'woff2',
+    variationAxes: pinnedAxes,
+    preserveNameIds: LICENSE_NAME_IDS,
+  })
+}
+
+export async function buildFonts(sourceDir: string, outputDir: string): Promise<void> {
   mkdirSync(outputDir, { recursive: true })
 
   const fontCssBlocks: string[] = []
 
   for (const font of FONT_DEFINITIONS) {
-    const sourcePath = join(sourceDir, font.file)
+    const source = readFileSync(join(sourceDir, font.file))
+    const output = font.pinnedAxes ? await pinAxes(source, font.pinnedAxes) : source
+    const css = generateFontFaceCss(font)
 
-    if (!existsSync(sourcePath)) {
-      console.warn(`[fonts] skipping ${font.role}: fonts/${font.file} not found`)
-    } else {
-      copyFileSync(sourcePath, join(outputDir, font.file))
-      const css = generateFontFaceCss(font)
-      writeFileSync(join(outputDir, `${font.role}.css`), css)
-
-      fontCssBlocks.push(css)
-    }
+    writeFileSync(join(outputDir, font.file), output)
+    writeFileSync(join(outputDir, `${font.role}.css`), css)
+    fontCssBlocks.push(css)
   }
 
   writeFileSync(join(outputDir, 'all.css'), fontCssBlocks.join('\n'))
 
-  console.log(`[fonts] ${fontCssBlocks.length}/${FONT_DEFINITIONS.length} roles emitted`)
+  console.log(`[fonts] ${fontCssBlocks.length} roles emitted`)
 }
