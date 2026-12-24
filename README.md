@@ -217,6 +217,14 @@ pnpm run build
 
 ---
 
+## Releasing
+
+1. Run `pnpm changeset` in each pull request that changes the package.
+2. Run `pnpm version:packages` to bump the version and write the changelog, then merge that change to `main`.
+3. Start the **Release** workflow on GitHub. It runs `pnpm run verify` and publishes to npm with provenance. It needs an `NPM_TOKEN` repository secret.
+
+---
+
 ## NPM Registry
 
 This is a real published npm package, not something you have to clone and build yourself.
