@@ -2,36 +2,19 @@ import { clampChroma, converter, formatCss, type Oklch, wcagContrast } from 'cul
 
 const toOklch = converter('oklch')
 
-const LIGHTNESS_SCALE_LIGHT = [
-  0.994,
-  0.98,
-  0.956,
-  0.933,
-  0.908,
-  0.88,
-  0.842,
-  0.78,
-  null,
-  null,
-  0.47,
-  0.305,
-]
-const CHROMA_SCALE_LIGHT = [0.04, 0.08, 0.15, 0.21, 0.26, 0.31, 0.38, 0.55, 1.0, 1.0, 0.8, 0.42]
+type LightnessRamp = (number | null)[]
 
-const LIGHTNESS_SCALE_DARK = [
-  0.178,
-  0.213,
-  0.256,
-  0.29,
-  0.323,
-  0.365,
-  0.428,
-  0.54,
-  null,
-  null,
-  0.77,
-  0.948,
-]
+export interface LightnessRamps {
+  light: LightnessRamp
+  dark: LightnessRamp
+}
+
+const DEFAULT_LIGHTNESS: LightnessRamps = {
+  light: [0.994, 0.98, 0.956, 0.933, 0.908, 0.88, 0.842, 0.78, null, null, 0.47, 0.305],
+  dark: [0.178, 0.213, 0.256, 0.29, 0.323, 0.365, 0.428, 0.54, null, null, 0.77, 0.948],
+}
+
+const CHROMA_SCALE_LIGHT = [0.04, 0.08, 0.15, 0.21, 0.26, 0.31, 0.38, 0.55, 1.0, 1.0, 0.8, 0.42]
 const CHROMA_SCALE_DARK = [0.07, 0.11, 0.19, 0.25, 0.29, 0.34, 0.42, 0.58, 1.0, 1.0, 0.72, 0.28]
 
 const HOVER_LIGHTNESS_SHIFT = 0.045
@@ -159,7 +142,7 @@ function generateThemeSteps(
   scaleName: string,
   scaleInput: ScaleInput,
   anchorHexColor: string,
-  lightnessTemplate: (number | null)[],
+  lightnessTemplate: LightnessRamp,
   chromaTemplate: number[],
 ) {
   const anchorColor = toOklch(anchorHexColor)
@@ -218,12 +201,16 @@ function generateThemeSteps(
   }
 }
 
-export function buildScale(scaleName: string, scaleInput: ScaleInput): Scale {
+export function buildScale(
+  scaleName: string,
+  scaleInput: ScaleInput,
+  lightness: LightnessRamps = DEFAULT_LIGHTNESS,
+): Scale {
   const lightTheme = generateThemeSteps(
     scaleName,
     scaleInput,
     scaleInput.anchor,
-    LIGHTNESS_SCALE_LIGHT,
+    lightness.light,
     CHROMA_SCALE_LIGHT,
   )
   const darkAnchor = scaleInput.darkAnchor ?? scaleInput.anchor
@@ -231,7 +218,7 @@ export function buildScale(scaleName: string, scaleInput: ScaleInput): Scale {
     scaleName,
     scaleInput,
     darkAnchor,
-    LIGHTNESS_SCALE_DARK,
+    lightness.dark,
     CHROMA_SCALE_DARK,
   )
 
