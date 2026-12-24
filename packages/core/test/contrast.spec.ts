@@ -1,14 +1,11 @@
-import { wcagContrast } from 'culori'
+import { formatHex, wcagContrast } from 'culori'
 import { describe, expect, it } from 'vitest'
-import {
-  baseSemanticNames,
-  ink,
-  resolve,
-  scaleNames,
-  step,
-  THEMES,
-  type Theme,
-} from '../src/generate/resolve'
+import { baseSemanticNames, ink, resolve, scaleNames, step, THEMES } from '../src/generate/resolve'
+import { paletteNames } from '../src/source/palette-names'
+
+const MODES = paletteNames.flatMap((palette) => {
+  return THEMES.map((activeTheme) => ({ palette, activeTheme }))
+})
 
 const calculateContrastRatio = (foregroundColor: string, backgroundColor: string): number => {
   const contrastRatio = wcagContrast(foregroundColor, backgroundColor)
@@ -22,9 +19,9 @@ const calculateContrastRatio = (foregroundColor: string, backgroundColor: string
   return contrastRatio
 }
 
-describe.each(THEMES)('scale invariants (%s)', (activeTheme: Theme) => {
+describe.each(MODES)('scale invariants ($palette, $activeTheme)', ({ palette, activeTheme }) => {
   it.each(scaleNames)('%s', (scaleName) => {
-    const getStepValue = (stepNumber: number) => step(scaleName, stepNumber, activeTheme)
+    const getStepValue = (stepNumber: number) => step(scaleName, stepNumber, activeTheme, palette)
 
     for (const backgroundStep of [1, 2, 3]) {
       expect(
@@ -40,13 +37,13 @@ describe.each(THEMES)('scale invariants (%s)', (activeTheme: Theme) => {
 
     for (const solidStep of [9, 10]) {
       expect(
-        calculateContrastRatio(ink(scaleName, activeTheme), getStepValue(solidStep)),
+        calculateContrastRatio(ink(scaleName, activeTheme, palette), getStepValue(solidStep)),
       ).toBeGreaterThanOrEqual(4.5)
     }
   })
 })
 
-describe.each(THEMES)('semantic pairings (%s)', (activeTheme: Theme) => {
+describe.each(MODES)('semantic pairings ($palette, $activeTheme)', ({ palette, activeTheme }) => {
   const BACKGROUND_TOKENS = ['bg-canvas', 'bg-subtle', 'bg-surface'] as const
   const SURFACE_TOKENS = baseSemanticNames.filter((tokenName) => tokenName.startsWith('bg-'))
   const FOREGROUND_TOKENS = [
@@ -59,8 +56,8 @@ describe.each(THEMES)('semantic pairings (%s)', (activeTheme: Theme) => {
 
   it.each(FOREGROUND_TOKENS)('%s clears AA on every text background', (foregroundToken) => {
     for (const backgroundToken of BACKGROUND_TOKENS) {
-      const resolvedForeground = resolve(foregroundToken, activeTheme)
-      const resolvedBackground = resolve(backgroundToken, activeTheme)
+      const resolvedForeground = resolve(foregroundToken, activeTheme, palette)
+      const resolvedBackground = resolve(backgroundToken, activeTheme, palette)
 
       expect(calculateContrastRatio(resolvedForeground, resolvedBackground)).toBeGreaterThanOrEqual(
         4.5,
@@ -74,8 +71,8 @@ describe.each(THEMES)('semantic pairings (%s)', (activeTheme: Theme) => {
       for (const surfaceToken of SURFACE_TOKENS) {
         expect(
           calculateContrastRatio(
-            resolve(indicatorToken, activeTheme),
-            resolve(surfaceToken, activeTheme),
+            resolve(indicatorToken, activeTheme, palette),
+            resolve(surfaceToken, activeTheme, palette),
           ),
           surfaceToken,
         ).toBeGreaterThanOrEqual(3)
@@ -84,10 +81,10 @@ describe.each(THEMES)('semantic pairings (%s)', (activeTheme: Theme) => {
   )
 
   it.each(scaleNames)('%s accent pattern is self-consistent', (scaleName) => {
-    const resolvedAccentForeground = resolve(`${scaleName}-fg`, activeTheme)
-    const resolvedAccentBackground = resolve(`${scaleName}-bg`, activeTheme)
+    const resolvedAccentForeground = resolve(`${scaleName}-fg`, activeTheme, palette)
+    const resolvedAccentBackground = resolve(`${scaleName}-bg`, activeTheme, palette)
 
-    const resolvedSolidText = resolve(`${scaleName}-on-solid`, activeTheme)
+    const resolvedSolidText = resolve(`${scaleName}-on-solid`, activeTheme, palette)
 
     expect(
       calculateContrastRatio(resolvedAccentForeground, resolvedAccentBackground),
@@ -95,9 +92,20 @@ describe.each(THEMES)('semantic pairings (%s)', (activeTheme: Theme) => {
 
     for (const solidToken of [`${scaleName}-solid`, `${scaleName}-solid-hover`]) {
       expect(
-        calculateContrastRatio(resolvedSolidText, resolve(solidToken, activeTheme)),
+        calculateContrastRatio(resolvedSolidText, resolve(solidToken, activeTheme, palette)),
       ).toBeGreaterThanOrEqual(4.5)
     }
+  })
+})
+
+describe('palette colors', () => {
+  it.each([
+    ['unburnt', 'light', '#aa2704'],
+    ['unburnt', 'dark', '#76b68c'],
+    ['unlit', 'light', '#2f63b5'],
+    ['unlit', 'dark', '#a5d0f8'],
+  ] as const)('%s %s keeps its brand color exact', (palette, activeTheme, expected) => {
+    expect(formatHex(resolve('brand-solid', activeTheme, palette))).toBe(expected)
   })
 })
 
