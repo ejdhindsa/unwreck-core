@@ -253,6 +253,58 @@ describe('palettes', () => {
     expect(root.dataset.palette).toBe('unburnt')
   })
 
+  it('returns the default when storage is blocked and nothing is set', () => {
+    stubBrowser(blockedStorage())
+
+    expect(theme.getPalette()).toBe('unmown')
+  })
+
+  it('ignores unknown names in storage and markup', () => {
+    const storage = createStorage()
+    const { root } = stubBrowser(storage)
+    storage.setItem('uw-palette', 'custom')
+    root.dataset.palette = 'custom'
+
+    expect(theme.getPalette()).toBe('unmown')
+  })
+
+  it('drops the remembered palette once storage works again', () => {
+    const storage = createStorage()
+    const flakyStorage: typeof storage = { ...storage, setItem: blockedStorage().setItem }
+    const { browserWindow } = stubBrowser(flakyStorage)
+    theme.subscribe(vi.fn())
+
+    theme.setPalette('unlit')
+    storage.setItem('uw-palette', 'unburnt')
+    browserWindow.dispatchEvent(Object.assign(new Event('storage'), { key: 'uw-palette' }))
+    expect(theme.getPalette()).toBe('unburnt')
+
+    theme.setPalette('unlit')
+    flakyStorage.setItem = storage.setItem
+    theme.setPalette('unburnt')
+    expect(theme.getPalette()).toBe('unburnt')
+  })
+
+  it('passes the active palette when the system theme changes', () => {
+    const { systemThemeQuery } = stubBrowser(createStorage())
+    theme.setPalette('unlit')
+    const onThemeChange = vi.fn()
+    theme.subscribe(onThemeChange)
+
+    systemThemeQuery.matches = true
+    systemThemeQuery.dispatchEvent(new Event('change'))
+
+    expect(onThemeChange.mock.calls).toEqual([['dark', 'unlit']])
+  })
+
+  it('pauses transitions while the palette changes', () => {
+    const { root } = stubBrowser(createStorage())
+
+    theme.setPalette('unlit')
+
+    expect(root.classList.add).toHaveBeenCalledWith('uw-theme-switching')
+  })
+
   it('returns the default without a DOM', () => {
     expect(theme.getPalette()).toBe('unmown')
   })

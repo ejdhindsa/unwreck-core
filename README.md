@@ -237,7 +237,8 @@ const unsubscribe = subscribe((newTheme, newPalette) => {
 const palette = getPalette();
 setPalette("unlit");
 
-// Names for a theme picker: [{ name: "unmown", light: "Unmown", dark: "Untamed" }, ...]
+// For a theme picker: { name, light, dark, brand }. `light` and `dark` are the display
+// names of the two modes, and `brand` holds a swatch color for each.
 const options = palettes;
 
 // Read computed CSS variable from the DOM
