@@ -99,20 +99,41 @@ describe('built fonts', () => {
     const inter = openFont(join(outputDir, 'Inter-latin.woff2'))
 
     expect(Object.keys(inter.variationAxes)).toEqual(['wght'])
+    // 1150 units at optical size 14. The Inter Display design at 32 has 1060.
+    expect(inter.glyphForCodePoint(0x61).advanceWidth).toBe(1150)
     expect(inter.copyright).toContain('The Inter Project Authors')
   })
 
   it.each(SHIPPED_STYLES)(
-    '$role $style subsets keep every character exactly once',
+    '$role $style subsets keep every character and repeat only marks',
     ({ role, style, file }) => {
+      const isCombiningMark = (codePoint: number) => codePoint >= 0x300 && codePoint <= 0x36f
       const shipped = readFontFaces(role)
         .filter((face) => face.style === style)
         .flatMap(({ data }) => supportedCharacters(data))
       const source = supportedCharacters(readFileSync(join(sourceDir, file)))
+      const shippedOnce = shipped.filter((codePoint) => !isCombiningMark(codePoint))
 
-      expect(shipped.toSorted((a, b) => a - b)).toEqual(source.toSorted((a, b) => a - b))
+      expect(new Set(shipped)).toEqual(new Set(source))
+      expect(shippedOnce).toHaveLength(new Set(shippedOnce).size)
     },
   )
+
+  it.each([
+    'Inter-cyrillic.woff2',
+    'Inter-greek.woff2',
+    'Inter-vietnamese.woff2',
+    'JetBrainsMono-cyrillic.woff2',
+  ])('%s has its own combining marks', (file) => {
+    expect(supportedCharacters(readFileSync(join(outputDir, file)))).toContain(0x301)
+  })
+
+  it('keeps the JetBrains Mono ligatures', () => {
+    const mono = openFont(join(outputDir, 'JetBrainsMono-latin.woff2'))
+    const glyphIds = (text: string) => mono.layout(text).glyphs.map(({ id }) => id)
+
+    expect(glyphIds('->')).not.toEqual([...glyphIds('-'), ...glyphIds('>')])
+  })
 
   it.each(FONT_DEFINITIONS)('$role unicode ranges cover their files', ({ role }) => {
     for (const { file, data, range } of readFontFaces(role)) {
