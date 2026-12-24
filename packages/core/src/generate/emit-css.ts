@@ -76,9 +76,7 @@ ${reducedMotionOverrides}
 export function emitPaletteCss(palette: PaletteName): string {
   const attribute = `[data-palette="${palette}"]`
   const fontStack = paletteFonts[palette]
-  const fontVars: Record<string, string> = fontStack
-    ? { '--uw-font-sans': fontStack, '--uw-font-display': fontStack }
-    : {}
+  const fontVars: Record<string, string> = fontStack ? { '--uw-font-sans': fontStack } : {}
 
   // The repeated attribute raises specificity above tokens.css and fonts.css, so import order is free.
   const lightSelector = `${attribute}[data-palette],\n${attribute} [data-theme="light"]`
