@@ -162,7 +162,7 @@ Shadows (`sm`, `md`, `lg`) are dynamically tinted in OKLCH using the neutral sca
 
 ### 5. Motion
 
-- **Durations:** `instant` (0ms), `fast` (100ms), `normal` (200ms), `slow` (300ms), `slower` (400ms).
+- **Durations:** `instant` (0ms), `fast` (120ms), `normal` (200ms), `slow` (320ms), `slower` (500ms).
 - **Easings:** `standard`, `emphasized`, `decelerate`, `accelerate`.
 
 ---
@@ -203,3 +203,9 @@ const primaryColor = readToken("brand-solid");
 ## Verification
 
 All contrast invariants, perceptual bounds, and entrypoint types are verified automatically before every build and publish via Vitest and publint.
+
+---
+
+## License
+
+The code is MIT licensed. The bundled fonts are licensed separately under the [SIL Open Font License 1.1](https://openfontlicense.org).
