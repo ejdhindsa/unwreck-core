@@ -23,6 +23,6 @@ writeFileSync(join(generatedDirectory, 'index.ts'), emitTs())
 
 copyFileSync(join(packageRoot, 'src', 'reset.css'), join(distDirectory, 'reset.css'))
 
-buildFonts(packageRoot)
+await buildFonts(join(packageRoot, 'fonts'), join(distDirectory, 'fonts'))
 
 console.log('[build] dist/ and src/generated/ written')
