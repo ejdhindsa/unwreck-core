@@ -2,32 +2,52 @@ import { readFileSync } from 'node:fs'
 import { differenceCiede2000 } from 'culori'
 import { describe, expect, it } from 'vitest'
 import { emitCss, emitPaletteCss } from '../src/generate/emit-css'
-import { resolve, THEMES } from '../src/generate/resolve'
+import {
+  primitiveColorVars,
+  resolve,
+  semanticVars,
+  shadowVars,
+  THEMES,
+} from '../src/generate/resolve'
 import { DEFAULT_PALETTE, paletteNames } from '../src/source/palette-names'
+import { paletteFonts } from '../src/source/typography'
 
 const extraPalettes = paletteNames.filter((palette) => palette !== DEFAULT_PALETTE)
 const packageJson = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
 ) as { exports: Record<string, unknown> }
 
-const declaredNames = (css: string) => {
-  return [...css.matchAll(/^\s*(--uw-[a-z0-9-]+):/gm)].map((match) => match[1])
-}
+const readBlock = (css: string, selector: string) => {
+  const start = css.indexOf(`${selector} {`)
+  expect(start, selector).toBeGreaterThan(-1)
 
-const darkBlock = (css: string) => {
-  const start = css.search(/\[data-theme="dark"\](,\n.*)? \{/)
-  return css.slice(start, css.indexOf('\n}', start))
+  const block = css.slice(start, css.indexOf('\n}', start))
+  return Object.fromEntries(
+    [...block.matchAll(/^\s*(--uw-[a-z0-9-]+): (.+);$/gm)].map(([, name, value]) => [name, value]),
+  )
 }
 
 describe.each(extraPalettes)('%s', (palette) => {
   const css = emitPaletteCss(palette)
+  const attribute = `[data-palette="${palette}"]`
+  const selectors = {
+    light: `${attribute}[data-palette],\n${attribute} [data-theme="light"]`,
+    dark: `${attribute}[data-theme="dark"],\n${attribute} [data-theme="dark"]`,
+  }
 
-  it('sets every color and shadow that the default dark theme sets', () => {
-    const themedNames = new Set(declaredNames(darkBlock(emitCss())))
+  it.each(THEMES)('emits its own %s values', (theme) => {
+    const { '--uw-font-sans': bodyFont, ...themedValues } = readBlock(css, selectors[theme])
 
-    expect(themedNames.size).toBeGreaterThan(100)
-    expect(new Set(declaredNames(darkBlock(css)))).toEqual(themedNames)
-    expect(new Set(declaredNames(css))).toEqual(new Set([...themedNames, '--uw-font-sans']))
+    expect(themedValues).toEqual({
+      ...primitiveColorVars(theme, palette),
+      ...shadowVars(theme, palette),
+      ...semanticVars(theme, palette),
+    })
+    expect(bodyFont).toBe(theme === 'light' ? paletteFonts[palette] : undefined)
+  })
+
+  it('puts the dark block last, because both blocks have the same specificity', () => {
+    expect(css.indexOf(selectors.dark)).toBeGreaterThan(css.indexOf(selectors.light))
   })
 
   it('is exported by the package', () => {
@@ -51,4 +71,12 @@ describe.each(THEMES)('%s modes', (activeTheme) => {
 
     expect(distances.reduce((total, distance) => total + distance, 0)).toBeGreaterThan(22)
   })
+})
+
+it('zeroes durations for reduced motion on nested themes too', () => {
+  const css = emitCss()
+  const reducedMotion = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
+
+  expect(reducedMotion).toContain(':root,\n  [data-theme] {')
+  expect(reducedMotion).toContain('--uw-duration-fast: 0ms;')
 })
