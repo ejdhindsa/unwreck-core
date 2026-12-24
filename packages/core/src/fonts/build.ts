@@ -1,7 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { create, type Font } from 'fontkit'
-import subsetFont from 'subset-font'
+import { type FontSubset, splitFont } from './subset'
 
 interface FontRole {
   role: 'sans' | 'display' | 'mono'
@@ -43,6 +42,7 @@ export const FONT_DEFINITIONS: FontRole[] = [
     family: 'Bricolage Grotesque Variable',
     file: 'BricolageGrotesque.woff2',
     weight: '200 800',
+    pinnedAxes: { wdth: 100 },
     // Its width changes with optical size. These values fit bold headings at 48px.
     fallback: {
       name: 'Bricolage Fallback',
@@ -71,49 +71,44 @@ export const FONT_DEFINITIONS: FontRole[] = [
   },
 ]
 
-// Copyright, license and license URL: the OFL requires them to stay with the font.
-const LICENSE_NAME_IDS = [0, 13, 14]
-
 const quoteFontName = (fontName: string) => `'${fontName}'`
 
-function generateFontFaceCss(fontConfig: FontRole): string {
-  const fontStack = [
-    quoteFontName(fontConfig.family),
-    quoteFontName(fontConfig.fallback.name),
-    ...fontConfig.stack,
-  ].join(', ')
+const subsetFileName = (font: FontRole, subset: FontSubset) =>
+  font.file.replace('.woff2', `-${subset.name}.woff2`)
 
-  return `@font-face {
-  font-family: ${quoteFontName(fontConfig.family)};
-  src: url('./${fontConfig.file}') format('woff2');
-  font-weight: ${fontConfig.weight};
+function generateFontCss(font: FontRole, subsets: FontSubset[]): string {
+  const fontFaces = subsets.map(
+    (subset) => `@font-face {
+  font-family: ${quoteFontName(font.family)};
+  src: url('./${subsetFileName(font, subset)}') format('woff2');
+  font-weight: ${font.weight};
   font-style: normal;
   font-display: swap;
+  unicode-range: ${subset.unicodeRange};
 }
+`,
+  )
 
+  const fontStack = [
+    quoteFontName(font.family),
+    quoteFontName(font.fallback.name),
+    ...font.stack,
+  ].join(', ')
+
+  return `${fontFaces.join('\n')}
 @font-face {
-  font-family: ${quoteFontName(fontConfig.fallback.name)};
-  src: local('${fontConfig.fallback.local}');
-  size-adjust: ${fontConfig.fallback.sizeAdjust};
-  ascent-override: ${fontConfig.fallback.ascent};
-  descent-override: ${fontConfig.fallback.descent};
-  line-gap-override: ${fontConfig.fallback.lineGap};
+  font-family: ${quoteFontName(font.fallback.name)};
+  src: local('${font.fallback.local}');
+  size-adjust: ${font.fallback.sizeAdjust};
+  ascent-override: ${font.fallback.ascent};
+  descent-override: ${font.fallback.descent};
+  line-gap-override: ${font.fallback.lineGap};
 }
 
 :root {
-  --uw-font-${fontConfig.role}: ${fontStack};
+  --uw-font-${font.role}: ${fontStack};
 }
 `
-}
-
-function pinAxes(font: Buffer, pinnedAxes: Record<string, number>): Promise<Buffer> {
-  const everyCharacter = String.fromCodePoint(...(create(font) as Font).characterSet)
-
-  return subsetFont(font, everyCharacter, {
-    targetFormat: 'woff2',
-    variationAxes: pinnedAxes,
-    preserveNameIds: LICENSE_NAME_IDS,
-  })
 }
 
 export async function buildFonts(sourceDir: string, outputDir: string): Promise<void> {
@@ -122,11 +117,12 @@ export async function buildFonts(sourceDir: string, outputDir: string): Promise<
   const fontCssBlocks: string[] = []
 
   for (const font of FONT_DEFINITIONS) {
-    const source = readFileSync(join(sourceDir, font.file))
-    const output = font.pinnedAxes ? await pinAxes(source, font.pinnedAxes) : source
-    const css = generateFontFaceCss(font)
+    const subsets = await splitFont(readFileSync(join(sourceDir, font.file)), font.pinnedAxes)
+    const css = generateFontCss(font, subsets)
 
-    writeFileSync(join(outputDir, font.file), output)
+    for (const subset of subsets) {
+      writeFileSync(join(outputDir, subsetFileName(font, subset)), subset.data)
+    }
     writeFileSync(join(outputDir, `${font.role}.css`), css)
     fontCssBlocks.push(css)
   }

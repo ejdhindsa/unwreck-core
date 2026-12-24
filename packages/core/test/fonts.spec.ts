@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { create, type Font } from 'fontkit'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildFonts, FONT_DEFINITIONS } from '../src/fonts/build'
+import { parseUnicodeRange, supportedCharacters } from '../src/fonts/subset'
 
 const sourceDir = fileURLToPath(new URL('../fonts', import.meta.url))
 const outputDir = mkdtempSync(join(tmpdir(), 'uw-fonts-'))
@@ -72,11 +73,43 @@ describe('font sources', () => {
 })
 
 describe('built fonts', () => {
+  const readFontFaces = (role: string) => {
+    const css = readFileSync(join(outputDir, `${role}.css`), 'utf8')
+    const faces = css.matchAll(/url\('\.\/(.+?)'\)[^}]*?unicode-range: (.+?);/g)
+
+    return [...faces].map(([, file = '', unicodeRange = '']) => {
+      const data = readFileSync(join(outputDir, file))
+      return { file, data, range: parseUnicodeRange(unicodeRange) }
+    })
+  }
+
   it('pins the optical size of Inter to its text design', () => {
-    const inter = openFont(join(outputDir, 'Inter.woff2'))
+    const inter = openFont(join(outputDir, 'Inter-latin.woff2'))
 
     expect(Object.keys(inter.variationAxes)).toEqual(['wght'])
     expect(inter.copyright).toContain('The Inter Project Authors')
+  })
+
+  it.each(FONT_DEFINITIONS)('$role subsets keep every character exactly once', ({ role, file }) => {
+    const shipped = readFontFaces(role).flatMap(({ data }) => supportedCharacters(data))
+    const source = supportedCharacters(readFileSync(join(sourceDir, file)))
+
+    expect(shipped.toSorted((a, b) => a - b)).toEqual(source.toSorted((a, b) => a - b))
+  })
+
+  it.each(FONT_DEFINITIONS)('$role unicode ranges cover their files', ({ role }) => {
+    for (const { file, data, range } of readFontFaces(role)) {
+      const uncovered = supportedCharacters(data).filter((codePoint) => !range.has(codePoint))
+      expect(uncovered, file).toEqual([])
+    }
+  })
+
+  it('keeps the files for English text under 200 KB', () => {
+    const latinBytes = FONT_DEFINITIONS.flatMap(({ role }) => readFontFaces(role))
+      .filter(({ file }) => file.endsWith('-latin.woff2'))
+      .reduce((total, { data }) => total + data.length, 0)
+
+    expect(latinBytes).toBeLessThan(200 * 1024)
   })
 })
 
