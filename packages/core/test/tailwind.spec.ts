@@ -35,3 +35,22 @@ describe('breakpoints', () => {
     expect(await buildCss([`${name}:flex`])).toContain(`@media (width >= ${width})`)
   })
 })
+
+describe('token utilities', () => {
+  it.each([
+    ['duration-fast', 'var(--uw-duration-fast)'],
+    ['ease-standard', 'var(--uw-easing-standard)'],
+    ['z-modal', 'z-index: var(--uw-z-modal)'],
+    ['font-medium', 'font-weight: var(--uw-font-weight-medium)'],
+    ['leading-tight', 'line-height: var(--uw-line-height-tight)'],
+    ['leading-none', 'line-height: var(--uw-line-height-none)'],
+    ['tracking-wide', 'letter-spacing: var(--uw-letter-spacing-wide)'],
+    ['text-xl', 'font-size: var(--uw-font-size-xl)'],
+    ['rounded-md', 'border-radius: var(--uw-radius-md)'],
+  ])('%s uses its token', async (className, expected) => {
+    const css = await buildCss([className])
+    const rule = css.slice(css.indexOf(`.${className} {`))
+
+    expect(rule.slice(0, rule.indexOf('\n  }'))).toContain(expected)
+  })
+})
