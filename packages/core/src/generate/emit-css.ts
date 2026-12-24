@@ -66,7 +66,8 @@ ${generateThemeBlock('[data-theme="dark"]', 'dark')}
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root,
+  [data-theme] {
 ${reducedMotionOverrides}
   }
 }
