@@ -37,5 +37,5 @@ const base = {
 } as const
 
 export const semanticLight = { ...base }
-export const semanticDark = { ...base }
+export const semanticDark = { ...base, 'fg-disabled': 'neutral.9' }
 export type SemanticName = keyof typeof base

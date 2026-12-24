@@ -30,9 +30,11 @@ describe.each(THEMES)('scale invariants (%s)', (activeTheme: Theme) => {
       ).toBeGreaterThanOrEqual(7)
     }
 
-    expect(
-      calculateContrastRatio(ink(scaleName, activeTheme), getStepValue(9)),
-    ).toBeGreaterThanOrEqual(4.5)
+    for (const solidStep of [9, 10]) {
+      expect(
+        calculateContrastRatio(ink(scaleName, activeTheme), getStepValue(solidStep)),
+      ).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })
 
@@ -69,14 +71,16 @@ describe.each(THEMES)('semantic pairings (%s)', (activeTheme: Theme) => {
     const resolvedAccentBackground = resolve(`${scaleName}-bg`, activeTheme)
 
     const resolvedSolidText = resolve(`${scaleName}-on-solid`, activeTheme)
-    const resolvedSolidBackground = resolve(`${scaleName}-solid`, activeTheme)
 
     expect(
       calculateContrastRatio(resolvedAccentForeground, resolvedAccentBackground),
     ).toBeGreaterThanOrEqual(4.5)
-    expect(
-      calculateContrastRatio(resolvedSolidText, resolvedSolidBackground),
-    ).toBeGreaterThanOrEqual(4.5)
+
+    for (const solidToken of [`${scaleName}-solid`, `${scaleName}-solid-hover`]) {
+      expect(
+        calculateContrastRatio(resolvedSolidText, resolve(solidToken, activeTheme)),
+      ).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })
 

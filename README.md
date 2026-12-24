@@ -125,7 +125,7 @@ The color system is built from 6 primary scales. Each scale defines light and da
 | **7**  | Component Border         | Standard inputs, card outlines, checkboxes (`--uw-border-default`, `*-border`)                 |
 | **8**  | Strong Border            | Hovered borders, active input outlines (`--uw-border-strong`)                                  |
 | **9**  | Solid Accent             | Primary buttons, filled badges (`*-solid`), guaranteed 4.5:1 minimum against `*-on-solid`      |
-| **10** | Solid Accent Hover       | Hovered state for primary buttons (`*-solid-hover`)                                            |
+| **10** | Solid Accent Hover       | Hovered state for primary buttons (`*-solid-hover`), same 4.5:1 minimum against `*-on-solid`   |
 | **11** | High-Contrast Text       | Colored badges, link text, labels (`*-fg`), guaranteed 4.5:1 minimum against steps 1 to 3      |
 | **12** | Maximum-Contrast Text    | Primary body text, headings (`--uw-fg-default`), guaranteed 7.0:1 minimum against steps 1 to 2 |
 

@@ -34,7 +34,7 @@ const LIGHTNESS_SCALE_DARK = [
 ]
 const CHROMA_SCALE_DARK = [0.07, 0.11, 0.19, 0.25, 0.29, 0.34, 0.42, 0.58, 1.0, 1.0, 0.72, 0.28]
 
-const HOVER_DELTA = { light: -0.045, dark: +0.045 } as const
+const HOVER_LIGHTNESS_SHIFT = 0.045
 
 const WHITE_COLOR: Oklch = { mode: 'oklch', l: 1, c: 0, h: 0 }
 const MIN_LIGHTNESS = 0.15
@@ -157,7 +157,6 @@ function generateThemeSteps(
   anchorHexColor: string,
   lightnessTemplate: (number | null)[],
   chromaTemplate: number[],
-  themeType: 'light' | 'dark',
 ) {
   const anchorColor = toOklch(anchorHexColor)
 
@@ -175,13 +174,15 @@ function generateThemeSteps(
     scaleInput.onSolid ?? 'auto',
   )
 
+  // Hover moves away from the text color, so it never drops below the contrast of the solid step.
+  const isTextLighter = solidBackground.textColor.l > solidBackground.lightness
+  const hoverLightness =
+    solidBackground.lightness + (isTextLighter ? -HOVER_LIGHTNESS_SHIFT : HOVER_LIGHTNESS_SHIFT)
+
   const steps = lightnessTemplate.map((presetLightness, stepIndex) => {
     // index 8 = solid, index 9 = hover
     const stepLightness =
-      presetLightness ??
-      (stepIndex === 8
-        ? solidBackground.lightness
-        : solidBackground.lightness + HOVER_DELTA[themeType])
+      presetLightness ?? (stepIndex === 8 ? solidBackground.lightness : hoverLightness)
 
     const stepChroma = chromaTemplate[stepIndex] ?? 0
 
@@ -202,7 +203,6 @@ export function buildScale(scaleName: string, scaleInput: ScaleInput): Scale {
     scaleInput.anchor,
     LIGHTNESS_SCALE_LIGHT,
     CHROMA_SCALE_LIGHT,
-    'light',
   )
   const darkAnchor = scaleInput.darkAnchor ?? scaleInput.anchor
   const darkTheme = generateThemeSteps(
@@ -211,7 +211,6 @@ export function buildScale(scaleName: string, scaleInput: ScaleInput): Scale {
     darkAnchor,
     LIGHTNESS_SCALE_DARK,
     CHROMA_SCALE_DARK,
-    'dark',
   )
 
   return {
