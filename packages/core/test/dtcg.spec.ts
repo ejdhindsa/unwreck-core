@@ -59,6 +59,11 @@ describe('DTCG 2025.10 values', () => {
       components: [0.5952, 0.1616, 138.4873],
       hex: '#469428',
     })
+    expect(document.color.dark.semantic['bg-canvas'].$value).toEqual({
+      colorSpace: 'oklch',
+      components: [0.178, 0.0006, 138.4873],
+      hex: '#111111',
+    })
     expect(document.dimension.space['4'].$value).toEqual({ value: 1, unit: 'rem' })
     expect(document.dimension.space['0'].$value).toEqual({ value: 0, unit: 'px' })
     expect(document.duration.fast.$value).toEqual({ value: 120, unit: 'ms' })
