@@ -85,6 +85,36 @@ describe('with blocked storage', () => {
   })
 })
 
+describe('when storage starts working again', () => {
+  const stubFlakyStorage = () => {
+    const storage = createStorage()
+    const flakyStorage: typeof storage = { ...storage, setItem: blockedStorage().setItem }
+    return { storage, flakyStorage, ...stubBrowser(flakyStorage) }
+  }
+
+  it('drops the remembered choice after a successful write', () => {
+    const { storage, flakyStorage } = stubFlakyStorage()
+    theme.setTheme('dark')
+
+    flakyStorage.setItem = storage.setItem
+    theme.setTheme('light')
+    storage.setItem('uw-theme', 'dark')
+
+    expect(theme.getPreference()).toBe('dark')
+  })
+
+  it.each(['uw-theme', null])('drops it when another tab changes storage (key %s)', (key) => {
+    const { storage, browserWindow } = stubFlakyStorage()
+    theme.subscribe(vi.fn())
+    theme.setTheme('dark')
+
+    storage.setItem('uw-theme', 'light')
+    browserWindow.dispatchEvent(Object.assign(new Event('storage'), { key }))
+
+    expect(theme.getPreference()).toBe('light')
+  })
+})
+
 describe('without a DOM', () => {
   it('reports the default preference and theme', () => {
     expect(theme.getPreference()).toBe('system')
