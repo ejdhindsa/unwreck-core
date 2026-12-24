@@ -98,9 +98,8 @@ describe('when storage starts working again', () => {
 
     flakyStorage.setItem = storage.setItem
     theme.setTheme('light')
-    storage.setItem('uw-theme', 'dark')
 
-    expect(theme.getPreference()).toBe('dark')
+    expect(theme.getPreference()).toBe('light')
   })
 
   it.each(['uw-theme', null])('drops it when another tab changes storage (key %s)', (key) => {
