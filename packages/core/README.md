@@ -202,4 +202,4 @@ const primaryColor = readToken("brand-solid");
 
 ## Verification
 
-All contrast invariants, perceptual bounds, and entrypoint types are verified automatically before every build and publish via Vitest and publint.
+Contrast rules, types and package entrypoints are checked in CI on every pull request and again before every publish, with Vitest, TypeScript, publint and Are the Types Wrong.
