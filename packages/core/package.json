@@ -1,6 +1,6 @@
 {
   "name": "@unwreck/core",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Design tokens, themes, fonts, and CSS reset for unwreck",
   "type": "module",
   "license": "MIT AND OFL-1.1",
