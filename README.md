@@ -138,7 +138,7 @@ Every color scale exposes the same 7 token component API:
 ```css
 var(--uw-{scale}-bg)          /* Step 3: subtle component background */
 var(--uw-{scale}-bg-hover)    /* Step 4: subtle background hover */
-var(--uw-{scale}-border)      /* Step 7: interactive border */
+var(--uw-{scale}-border)      /* Step 7: decorative border */
 var(--uw-{scale}-solid)       /* Step 9: solid fill */
 var(--uw-{scale}-solid-hover) /* Step 10: solid fill hover */
 var(--uw-{scale}-fg)          /* Step 11: readable text on subtle surfaces */
