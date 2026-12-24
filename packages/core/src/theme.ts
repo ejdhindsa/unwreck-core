@@ -7,6 +7,8 @@ const LOCAL_STORAGE_KEY = 'uw-theme'
 // Set only when storage rejects a write, so the choice still holds until the page reloads.
 let unsavedPreference: ThemePreference | null = null
 
+const themeListeners = new Set<(theme: ResolvedTheme) => void>()
+
 const isServer = () => typeof window === 'undefined'
 
 const getSystemThemeQuery = () => {
@@ -57,6 +59,11 @@ export function setTheme(preference: ThemePreference): void {
 
   const resolvedTheme = resolve(preference)
   apply(resolvedTheme)
+
+  // The storage event only fires in other tabs, so listeners in this tab need a direct call.
+  for (const notify of themeListeners) {
+    notify(resolvedTheme)
+  }
 }
 
 function apply(theme: ResolvedTheme): void {
@@ -95,11 +102,15 @@ export function subscribe(onThemeChange: (theme: ResolvedTheme) => void): () => 
   }
 
   const systemThemeQuery = getSystemThemeQuery()
+  // A fresh function per subscription keeps two subscriptions of the same callback independent.
+  const notify = (theme: ResolvedTheme) => onThemeChange(theme)
 
+  themeListeners.add(notify)
   systemThemeQuery.addEventListener('change', onSystemThemeChange)
   window.addEventListener('storage', onStorageChange)
 
   return () => {
+    themeListeners.delete(notify)
     systemThemeQuery.removeEventListener('change', onSystemThemeChange)
     window.removeEventListener('storage', onStorageChange)
   }
