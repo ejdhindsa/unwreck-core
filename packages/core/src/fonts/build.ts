@@ -20,7 +20,7 @@ interface FontRole {
   stack: string[]
 }
 
-const FONT_DEFINITIONS: FontRole[] = [
+export const FONT_DEFINITIONS: FontRole[] = [
   {
     role: 'sans',
     family: 'Inter Variable',
@@ -43,12 +43,13 @@ const FONT_DEFINITIONS: FontRole[] = [
     family: 'Bricolage Grotesque Variable',
     file: 'BricolageGrotesque.woff2',
     weight: '200 800',
+    // Its width changes with optical size. These values fit bold headings at 48px.
     fallback: {
       name: 'Bricolage Fallback',
       local: 'Arial',
-      sizeAdjust: '100%',
-      ascent: '95%',
-      descent: '25%',
+      sizeAdjust: '106.47%',
+      ascent: '87.35%',
+      descent: '25.36%',
       lineGap: '0%',
     },
     stack: ['ui-sans-serif', 'system-ui', 'sans-serif'],
