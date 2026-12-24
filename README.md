@@ -227,7 +227,9 @@ pnpm run build
 
 1. Run `pnpm changeset` in each pull request that changes the package.
 2. Run `pnpm version:packages` to bump the version and write the changelog, then merge that change to `main`.
-3. Start the **Release** workflow on GitHub. It runs `pnpm run verify` and publishes to npm with provenance. It needs an `NPM_TOKEN` repository secret.
+3. Start the **Release** workflow on GitHub. It runs `pnpm run verify` and publishes to npm with provenance.
+
+The workflow has no npm token. npm trusts it through the package's **Trusted publishing** settings: GitHub Actions, `ejdhindsa`, `unwreck-core`, `release.yml`, with `npm publish` allowed.
 
 ---
 
