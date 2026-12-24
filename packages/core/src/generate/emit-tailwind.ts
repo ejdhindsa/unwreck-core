@@ -1,7 +1,7 @@
-import { breakpoint } from '../source/layout'
-import { easing } from '../source/motion'
+import { breakpoint, z } from '../source/layout'
+import { duration, easing } from '../source/motion'
 import { radius } from '../source/radius'
-import { fontSize } from '../source/typography'
+import { fontSize, fontWeight, letterSpacing, lineHeight } from '../source/typography'
 import { accentSuffixes, baseSemanticNames, patternScales } from './resolve'
 
 const TOKEN_ALIASES: Record<string, string> = {
@@ -47,6 +47,16 @@ const createCssVariableLine = (propertyName: string, propertyValue: string) => {
   return `  ${propertyName}: ${propertyValue};`
 }
 
+const mapTokens = (
+  tailwindNamespace: string,
+  tokenPrefix: string,
+  tokens: Record<string, string>,
+) => {
+  return Object.keys(tokens).map((key) => {
+    return createCssVariableLine(`--${tailwindNamespace}-${key}`, `var(--uw-${tokenPrefix}-${key})`)
+  })
+}
+
 export function emitTailwind(): string {
   const semanticColors = baseSemanticNames.map((tokenName) => {
     const tailwindName = toTailwindColor(tokenName)
@@ -65,26 +75,30 @@ export function emitTailwind(): string {
   const staticTokens = [
     createCssVariableLine('--spacing', '0.25rem'),
     '',
-    ...Object.keys(radius).map((radiusKey) => {
-      return createCssVariableLine(`--radius-${radiusKey}`, `var(--uw-radius-${radiusKey})`)
-    }),
+    ...mapTokens('radius', 'radius', radius),
     '',
     ...['sm', 'md', 'lg'].map((shadowSize) => {
       return createCssVariableLine(`--shadow-${shadowSize}`, `var(--uw-shadow-${shadowSize})`)
     }),
     '',
-    ...Object.keys(easing).map((easingKey) => {
-      return createCssVariableLine(`--ease-${easingKey}`, `var(--uw-easing-${easingKey})`)
-    }),
+    ...mapTokens('ease', 'easing', easing),
+    '',
+    ...mapTokens('transition-duration', 'duration', duration),
+    '',
+    ...mapTokens('z-index', 'z', z),
     '',
     // Media queries cannot read custom properties, so breakpoints must be literal values.
     ...Object.entries(breakpoint).map(([breakpointKey, breakpointValue]) => {
       return createCssVariableLine(`--breakpoint-${breakpointKey}`, breakpointValue)
     }),
     '',
-    ...Object.keys(fontSize).map((fontSizeKey) => {
-      return createCssVariableLine(`--text-${fontSizeKey}`, `var(--uw-font-size-${fontSizeKey})`)
-    }),
+    ...mapTokens('text', 'font-size', fontSize),
+    '',
+    ...mapTokens('font-weight', 'font-weight', fontWeight),
+    '',
+    ...mapTokens('leading', 'line-height', lineHeight),
+    '',
+    ...mapTokens('tracking', 'letter-spacing', letterSpacing),
     '',
     createCssVariableLine(
       '--font-sans',
