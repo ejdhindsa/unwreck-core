@@ -153,6 +153,8 @@ Three self hosted variable font families, with fallback metric overrides (`ascen
 - **Display:** Bricolage Grotesque (`--uw-font-display`). Its letter widths change with font size, so its fallback is tuned for bold headings at 48px and is within about 4% from 24px to 80px.
 - **Mono:** JetBrains Mono (`--uw-font-mono`)
 
+Each font is split by script with `unicode-range`, so browsers download only what a page uses. English text needs three files, about 195 KB in total. Latin Extended, Vietnamese, Cyrillic, Greek and symbols load on demand.
+
 Font sizes from `2xl` through `6xl` use fluid viewport clamping (`clamp(...)`) so they scale smoothly between mobile and desktop.
 
 ### 3. Spacing & Radius
