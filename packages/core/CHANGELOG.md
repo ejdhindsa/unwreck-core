@@ -1,5 +1,20 @@
 # @unwreck/core
 
+## 2.0.0
+
+### Major Changes
+
+- 93b1e48: Write `tokens.json` in the stable DTCG 2025.10 format. Color, dimension and duration values are now objects instead of CSS strings.
+
+### Minor Changes
+
+- c549a21: Add `getPalette()`, `setPalette()` and a `palettes` list to `@unwreck/core/theme`. The init script restores the stored palette before first paint, and `subscribe()` callbacks receive the palette as a second argument. A callback with its own second parameter must be updated.
+- 3acde0c: Add two palettes, Unburnt (copper, with seagreen on deep teal in dark) and Unlit (cool blue on charcoal, with a light mode called Unclouded). Import `@unwreck/core/palettes/unburnt` or `@unwreck/core/palettes/unlit` and set `data-palette` on `<html>`. Each palette sets its own body font: IBM Plex Sans in Unburnt and Ubuntu Mono in Unlit, both loaded by your app.
+
+### Patch Changes
+
+- f451591: Keep durations at zero on nested `data-theme` elements when the user prefers reduced motion.
+
 ## 1.1.0
 
 ### Minor Changes
