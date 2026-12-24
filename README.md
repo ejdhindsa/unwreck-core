@@ -168,7 +168,7 @@ Shadows (`sm`, `md`, `lg`) are dynamically tinted in OKLCH using the neutral sca
 
 ### 5. Motion
 
-- **Durations:** `instant` (0ms), `fast` (100ms), `normal` (200ms), `slow` (300ms), `slower` (400ms).
+- **Durations:** `instant` (0ms), `fast` (120ms), `normal` (200ms), `slow` (320ms), `slower` (500ms).
 - **Easings:** `standard`, `emphasized`, `decelerate`, `accelerate`.
 
 ---
@@ -238,3 +238,9 @@ This is a real published npm package, not something you have to clone and build 
 Package page: [@unwreck/core on npm](https://www.npmjs.com/package/@unwreck/core)
 
 Check there for the current version and the full list of exported subpaths (`/css`, `/tailwind`, `/reset`, `/fonts.css`, `/theme`, `/vite`, `/tokens.json`). If you're consuming this in another unwreck project, pin to a specific version instead of `latest` for now. Early releases might still shift step values as I tune the contrast solver.
+
+---
+
+## License
+
+The code is MIT licensed. The bundled fonts are licensed separately under the [SIL Open Font License 1.1](https://openfontlicense.org).

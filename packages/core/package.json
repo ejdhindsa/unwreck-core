@@ -3,7 +3,7 @@
   "version": "1.0.1",
   "description": "Design tokens, themes, fonts, and CSS reset for unwreck",
   "type": "module",
-  "license": "MIT",
+  "license": "MIT AND OFL-1.1",
   "sideEffects": [
     "**/*.css"
   ],
