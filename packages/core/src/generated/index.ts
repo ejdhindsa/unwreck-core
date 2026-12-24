@@ -15,6 +15,7 @@ export type TokenName =
   | 'border-subtle'
   | 'border-default'
   | 'border-strong'
+  | 'border-control'
   | 'focus-ring'
   | 'neutral-bg'
   | 'neutral-bg-hover'
@@ -130,7 +131,8 @@ export const tokens = {
       'border-subtle': 'oklch(0.88 0.0028 138.4873)',
       'border-default': 'oklch(0.842 0.0034 138.4873)',
       'border-strong': 'oklch(0.78 0.0049 138.4873)',
-      'focus-ring': 'oklch(0.5952 0.1616 138.4873)',
+      'border-control': 'oklch(0.595 0.0049 138.4873)',
+      'focus-ring': 'oklch(0.47 0.1293 138.4873)',
       'neutral-bg': 'oklch(0.956 0.0013 138.4873)',
       'neutral-bg-hover': 'oklch(0.933 0.0019 138.4873)',
       'neutral-border': 'oklch(0.842 0.0034 138.4873)',
@@ -191,6 +193,7 @@ export const tokens = {
       'border-subtle': 'oklch(0.365 0.003 138.4873)',
       'border-default': 'oklch(0.428 0.0037 138.4873)',
       'border-strong': 'oklch(0.54 0.0052 138.4873)',
+      'border-control': 'oklch(0.59 0.0052 138.4873)',
       'focus-ring': 'oklch(0.5952 0.1616 138.4873)',
       'neutral-bg': 'oklch(0.256 0.0017 138.4873)',
       'neutral-bg-hover': 'oklch(0.29 0.0022 138.4873)',

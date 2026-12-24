@@ -52,6 +52,14 @@ export function ink(scaleName: string, theme: Theme): string {
   return roundDecimals(solidColor)
 }
 
+function controlBorder(scaleName: string, theme: Theme): string {
+  const colorScale = getScale(scaleName)
+
+  return roundDecimals(
+    theme === 'light' ? colorScale.controlBorderLight : colorScale.controlBorderDark,
+  )
+}
+
 const getSemanticMap = (theme: Theme): Record<string, string> => {
   return theme === 'light' ? semanticLight : semanticDark
 }
@@ -71,6 +79,10 @@ export function resolve(tokenName: string, theme: Theme = 'light'): string {
 
   if (mapReference) {
     const [scaleName, stepNumber] = mapReference.split('.')
+    if (scaleName && stepNumber === 'control') {
+      return controlBorder(scaleName, theme)
+    }
+
     const parsedStep = Number(stepNumber)
     if (!scaleName || !stepNumber || Number.isNaN(parsedStep)) {
       throw new Error(
@@ -155,7 +167,8 @@ export function semanticVars(theme: Theme): Record<string, string> {
   // e.g. --uw-fg-muted: var(--uw-neutral-11)
   for (const [tokenName, mapReference] of Object.entries(getSemanticMap(theme))) {
     const [scaleName, stepNumber] = mapReference.split('.')
-    variables[`--uw-${tokenName}`] = `var(--uw-${scaleName}-${stepNumber})`
+    variables[`--uw-${tokenName}`] =
+      stepNumber === 'control' ? resolve(tokenName, theme) : `var(--uw-${scaleName}-${stepNumber})`
   }
 
   for (const scaleName of patternScales) {

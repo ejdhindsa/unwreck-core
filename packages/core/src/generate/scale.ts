@@ -35,6 +35,7 @@ const LIGHTNESS_SCALE_DARK = [
 const CHROMA_SCALE_DARK = [0.07, 0.11, 0.19, 0.25, 0.29, 0.34, 0.42, 0.58, 1.0, 1.0, 0.72, 0.28]
 
 const HOVER_LIGHTNESS_SHIFT = 0.045
+const CONTROL_BORDER_CONTRAST = 3
 
 const WHITE_COLOR: Oklch = { mode: 'oklch', l: 1, c: 0, h: 0 }
 const MIN_LIGHTNESS = 0.15
@@ -149,6 +150,8 @@ export interface Scale {
   dark: string[]
   onSolidLight: string
   onSolidDark: string
+  controlBorderLight: string
+  controlBorderDark: string
 }
 
 function generateThemeSteps(
@@ -189,10 +192,28 @@ function generateThemeSteps(
     return fitColorToRgb(stepLightness, peakChroma * stepChroma, hue)
   })
 
+  // Step 5 is the surface closest to the border colors, so passing there passes on steps 1 to 4.
+  const [hardestSurface, strongBorder] = [steps[4], steps[7]]
+  const controlBorder =
+    hardestSurface &&
+    strongBorder &&
+    findNearestAccessibleLightness(
+      strongBorder.l,
+      strongBorder.c,
+      hue,
+      hardestSurface,
+      CONTROL_BORDER_CONTRAST,
+    )
+
+  if (!controlBorder) {
+    throw new Error(`No control border reaches ${CONTROL_BORDER_CONTRAST}:1 for ${scaleName}`)
+  }
+
   return {
     hue,
     steps: steps.map((colorStep) => formatCss(colorStep) ?? '#000000'),
     onSolidTextColor: formatCss(solidBackground.textColor) ?? '#000000',
+    controlBorderColor: formatCss(controlBorder.backgroundColor) ?? '#000000',
   }
 }
 
@@ -220,5 +241,7 @@ export function buildScale(scaleName: string, scaleInput: ScaleInput): Scale {
     dark: darkTheme.steps,
     onSolidLight: lightTheme.onSolidTextColor,
     onSolidDark: darkTheme.onSolidTextColor,
+    controlBorderLight: lightTheme.controlBorderColor,
+    controlBorderDark: darkTheme.controlBorderColor,
   }
 }

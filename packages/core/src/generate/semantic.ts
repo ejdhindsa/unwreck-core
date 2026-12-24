@@ -31,11 +31,12 @@ const base = {
   'border-subtle': 'neutral.6',
   'border-default': 'neutral.7',
   'border-strong': 'neutral.8',
+  'border-control': 'neutral.control',
 
   // Interaction
   'focus-ring': 'brand.9',
 } as const
 
-export const semanticLight = { ...base }
+export const semanticLight = { ...base, 'focus-ring': 'brand.11' }
 export const semanticDark = { ...base, 'fg-disabled': 'neutral.9' }
 export type SemanticName = keyof typeof base
