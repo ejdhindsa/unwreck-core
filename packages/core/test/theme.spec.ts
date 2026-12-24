@@ -128,7 +128,7 @@ describe('subscribe', () => {
 
     const unsubscribe = theme.subscribe(onThemeChange)
     theme.setTheme('dark')
-    expect(onThemeChange.mock.calls).toEqual([['dark']])
+    expect(onThemeChange.mock.calls).toEqual([['dark', 'unmown']])
 
     unsubscribe()
     theme.setTheme('light')
@@ -158,7 +158,10 @@ describe('subscribe', () => {
     storage.setItem('uw-theme', 'light')
     browserWindow.dispatchEvent(Object.assign(new Event('storage'), { key: 'uw-theme' }))
 
-    expect(onThemeChange.mock.calls).toEqual([['dark'], ['light']])
+    expect(onThemeChange.mock.calls).toEqual([
+      ['dark', 'unmown'],
+      ['light', 'unmown'],
+    ])
   })
 
   it('leaves every subscriber on the final theme when one of them changes it', () => {
@@ -171,7 +174,7 @@ describe('subscribe', () => {
     theme.subscribe(onThemeChange)
     theme.setTheme('dark')
 
-    expect(onThemeChange).toHaveBeenLastCalledWith('light')
+    expect(onThemeChange).toHaveBeenLastCalledWith('light', 'unmown')
   })
 
   it('does not call subscribers added or removed during a change', () => {
@@ -188,5 +191,69 @@ describe('subscribe', () => {
 
     expect(lateSubscriber).not.toHaveBeenCalled()
     expect(removedSubscriber).not.toHaveBeenCalled()
+  })
+})
+
+describe('palettes', () => {
+  it('stores and applies the palette without changing the theme', () => {
+    const { root } = stubBrowser(createStorage())
+    theme.setTheme('dark')
+
+    theme.setPalette('unlit')
+
+    expect(theme.getPalette()).toBe('unlit')
+    expect(root.dataset).toEqual({ theme: 'dark', palette: 'unlit' })
+  })
+
+  it('prefers the stored palette over the one in the markup', () => {
+    const storage = createStorage()
+    const { root } = stubBrowser(storage)
+
+    expect(theme.getPalette()).toBe('unmown')
+    root.dataset.palette = 'unburnt'
+    expect(theme.getPalette()).toBe('unburnt')
+    storage.setItem('uw-palette', 'unlit')
+    expect(theme.getPalette()).toBe('unlit')
+  })
+
+  it('remembers the palette for the page when storage is blocked', () => {
+    const { root } = stubBrowser(blockedStorage())
+
+    theme.setPalette('unburnt')
+
+    expect(theme.getPalette()).toBe('unburnt')
+    expect(root.dataset.palette).toBe('unburnt')
+  })
+
+  it('leaves a palette attribute that the app manages itself alone', () => {
+    const { browserWindow, root } = stubBrowser(createStorage())
+    root.dataset.palette = 'custom'
+    theme.subscribe(vi.fn())
+
+    theme.setTheme('dark')
+    browserWindow.dispatchEvent(Object.assign(new Event('storage'), { key: null }))
+
+    expect(root.dataset.palette).toBe('custom')
+  })
+
+  it('reports palette changes from this tab and from other tabs', () => {
+    const storage = createStorage()
+    const { browserWindow, root } = stubBrowser(storage)
+    const onThemeChange = vi.fn()
+    theme.subscribe(onThemeChange)
+
+    theme.setPalette('unlit')
+    storage.setItem('uw-palette', 'unburnt')
+    browserWindow.dispatchEvent(Object.assign(new Event('storage'), { key: 'uw-palette' }))
+
+    expect(onThemeChange.mock.calls).toEqual([
+      ['light', 'unlit'],
+      ['light', 'unburnt'],
+    ])
+    expect(root.dataset.palette).toBe('unburnt')
+  })
+
+  it('returns the default without a DOM', () => {
+    expect(theme.getPalette()).toBe('unmown')
   })
 })

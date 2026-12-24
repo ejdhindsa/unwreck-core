@@ -1,13 +1,20 @@
+import { DEFAULT_PALETTE, type PaletteName, paletteNames } from './source/palette-names'
+
 export type ThemePreference = 'light' | 'dark' | 'system'
 export type ResolvedTheme = 'light' | 'dark'
+export { type PaletteName, paletteList as palettes } from './source/palette-names'
 export { themeInitScript } from './theme-init'
 
 const LOCAL_STORAGE_KEY = 'uw-theme'
+const PALETTE_STORAGE_KEY = 'uw-palette'
 
 // Set only when storage rejects a write, so the choice still holds until the page reloads.
 let unsavedPreference: ThemePreference | null = null
+let unsavedPalette: PaletteName | null = null
 
-const themeListeners = new Set<(theme: ResolvedTheme) => void>()
+type ThemeListener = (theme: ResolvedTheme, palette: PaletteName) => void
+
+const themeListeners = new Set<ThemeListener>()
 
 const isServer = () => typeof window === 'undefined'
 
@@ -58,23 +65,69 @@ export function setTheme(preference: ThemePreference): void {
   }
 
   apply(resolve(preference))
+  notifyListeners()
+}
 
+export function getPalette(): PaletteName {
+  if (isServer()) {
+    return DEFAULT_PALETTE
+  }
+
+  if (unsavedPalette) {
+    return unsavedPalette
+  }
+
+  let storedPalette: string | null = null
+  try {
+    storedPalette = localStorage.getItem(PALETTE_STORAGE_KEY)
+  } catch {}
+
+  const markupPalette = document.documentElement.dataset.palette
+  return (
+    paletteNames.find((name) => name === storedPalette) ??
+    paletteNames.find((name) => name === markupPalette) ??
+    DEFAULT_PALETTE
+  )
+}
+
+export function setPalette(palette: PaletteName): void {
+  try {
+    localStorage.setItem(PALETTE_STORAGE_KEY, palette)
+    unsavedPalette = null
+  } catch {
+    unsavedPalette = palette
+  }
+
+  applyPalette(palette)
+  notifyListeners()
+}
+
+function notifyListeners(): void {
   // The storage event only fires in other tabs, so listeners in this tab need a direct call.
   // They may subscribe, unsubscribe or set the theme again, so copy the list and resolve each time.
   for (const notify of [...themeListeners]) {
     if (themeListeners.has(notify)) {
-      notify(resolve())
+      notify(resolve(), getPalette())
     }
   }
 }
 
 function apply(theme: ResolvedTheme): void {
+  pauseTransitions()
+  document.documentElement.dataset.theme = theme
+}
+
+function applyPalette(palette: PaletteName): void {
+  pauseTransitions()
+  document.documentElement.dataset.palette = palette
+}
+
+function pauseTransitions(): void {
   const root = document.documentElement
 
   root.classList.add('uw-theme-switching')
-  root.dataset.theme = theme
 
-  // Double rAF ensures the theme dataset update paints before transition re-enables
+  // Double rAF ensures the dataset update paints before transition re-enables
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       root.classList.remove('uw-theme-switching')
@@ -82,11 +135,11 @@ function apply(theme: ResolvedTheme): void {
   })
 }
 
-export function subscribe(onThemeChange: (theme: ResolvedTheme) => void): () => void {
+export function subscribe(onThemeChange: ThemeListener): () => void {
   const sync = () => {
     const currentTheme = resolve()
     apply(currentTheme)
-    onThemeChange(currentTheme)
+    onThemeChange(currentTheme, getPalette())
   }
 
   const onSystemThemeChange = () => {
@@ -101,11 +154,17 @@ export function subscribe(onThemeChange: (theme: ResolvedTheme) => void): () => 
       unsavedPreference = null
       sync()
     }
+
+    if (event.key === PALETTE_STORAGE_KEY) {
+      unsavedPalette = null
+      applyPalette(getPalette())
+      onThemeChange(resolve(), getPalette())
+    }
   }
 
   const systemThemeQuery = getSystemThemeQuery()
   // A fresh function per subscription keeps two subscriptions of the same callback independent.
-  const notify = (theme: ResolvedTheme) => onThemeChange(theme)
+  const notify: ThemeListener = (theme, palette) => onThemeChange(theme, palette)
 
   themeListeners.add(notify)
   systemThemeQuery.addEventListener('change', onSystemThemeChange)
