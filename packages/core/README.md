@@ -169,7 +169,7 @@ A palette is a full set of colors with its own light and dark mode:
 
 Light and dark still come from `data-theme`, so the theme runtime and Tailwind's `dark:` variant work with every palette. All palettes pass the same contrast tests.
 
-- `unlit` sets its text in Ubuntu Mono. Load that font in your app, for example with `@fontsource/ubuntu-mono`. Without it, text uses JetBrains Mono.
+- Headings use Bricolage Grotesque in every palette. For body text, `unburnt` uses IBM Plex Sans and `unlit` uses Ubuntu Mono. Load these fonts in your app, for example with `@fontsource-variable/ibm-plex-sans` and `@fontsource/ubuntu-mono`. Without them, text uses Inter and JetBrains Mono.
 - In `unburnt`, copper is close to `danger` and seagreen is close to `success`. Give status messages an icon or a label as well as a color.
 
 ### 2. Typography & Fonts

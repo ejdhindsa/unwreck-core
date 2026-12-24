@@ -1,4 +1,9 @@
-import { buildScale, type LightnessRamps, type ScaleInput } from '../generate/scale'
+import {
+  buildScale,
+  DEFAULT_LIGHTNESS,
+  type LightnessRamps,
+  type ScaleInput,
+} from '../generate/scale'
 import type { PaletteName } from './palette-names'
 
 interface PaletteInput {
@@ -24,7 +29,18 @@ export type Palette = ReturnType<typeof buildPalette>
 
 export const palettes: Record<PaletteName, Palette> = {
   unmown: buildPalette({ brand: { anchor: '#439124' } }),
-  unburnt: buildPalette({ brand: { anchor: '#AA2704', darkAnchor: '#76B68C' } }),
+  unburnt: buildPalette({
+    brand: { anchor: '#AA2704', darkAnchor: '#76B68C' },
+    neutral: {
+      anchor: '#645D5B',
+      darkAnchor: '#51787F',
+      darkChroma: [0.45, 0.49, 0.53, 0.57, 0.6, 0.64, 0.68, 0.72, 1, 1, 0.72, 0.28],
+    },
+    lightness: {
+      light: DEFAULT_LIGHTNESS.light,
+      dark: [0.205, 0.238, 0.278, 0.31, 0.342, 0.382, 0.445, 0.55, null, null, 0.77, 0.94],
+    },
+  }),
   unlit: buildPalette({
     brand: { anchor: '#2F63B5', darkAnchor: '#A5D0F8' },
     neutral: { anchor: '#64748F' },
