@@ -77,11 +77,9 @@ export function emitTailwind(): string {
       return createCssVariableLine(`--ease-${easingKey}`, `var(--uw-easing-${easingKey})`)
     }),
     '',
-    ...Object.keys(breakpoint).map((breakpointKey) => {
-      return createCssVariableLine(
-        `--breakpoint-${breakpointKey}`,
-        `var(--uw-breakpoint-${breakpointKey})`,
-      )
+    // Media queries cannot read custom properties, so breakpoints must be literal values.
+    ...Object.entries(breakpoint).map(([breakpointKey, breakpointValue]) => {
+      return createCssVariableLine(`--breakpoint-${breakpointKey}`, breakpointValue)
     }),
     '',
     ...Object.keys(fontSize).map((fontSizeKey) => {
