@@ -1,0 +1,93 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+type ThemeModule = typeof import('../src/theme')
+
+const createStorage = () => {
+  const entries = new Map<string, string>()
+
+  return {
+    getItem: (key: string) => entries.get(key) ?? null,
+    setItem: (key: string, value: string) => void entries.set(key, value),
+    removeItem: (key: string) => void entries.delete(key),
+  }
+}
+
+const blockedStorage = () => {
+  const deny = () => {
+    throw new DOMException('Access is denied', 'SecurityError')
+  }
+
+  return { getItem: deny, setItem: deny, removeItem: deny }
+}
+
+const stubBrowser = (storage: ReturnType<typeof createStorage>) => {
+  const systemThemeQuery = Object.assign(new EventTarget(), { matches: false })
+  const root = { classList: { add: vi.fn(), remove: vi.fn() }, dataset: {} as DOMStringMap }
+  const browserWindow = Object.assign(new EventTarget(), { matchMedia: () => systemThemeQuery })
+
+  vi.stubGlobal('window', browserWindow)
+  vi.stubGlobal('document', { documentElement: root })
+  vi.stubGlobal('localStorage', storage)
+  vi.stubGlobal('requestAnimationFrame', vi.fn())
+
+  return { browserWindow, root, systemThemeQuery }
+}
+
+let theme: ThemeModule
+
+beforeEach(async () => {
+  vi.resetModules()
+  theme = await import('../src/theme')
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('with working storage', () => {
+  it('stores, applies and clears the preference', () => {
+    const { root } = stubBrowser(createStorage())
+
+    theme.setTheme('dark')
+    expect(theme.getPreference()).toBe('dark')
+    expect(root.dataset.theme).toBe('dark')
+
+    theme.setTheme('system')
+    expect(theme.getPreference()).toBe('system')
+    expect(root.dataset.theme).toBe('light')
+  })
+})
+
+describe('with blocked storage', () => {
+  it('falls back to the system preference', () => {
+    stubBrowser(blockedStorage())
+
+    expect(theme.getPreference()).toBe('system')
+  })
+
+  it('still applies the theme and remembers it for the page', () => {
+    const { root } = stubBrowser(blockedStorage())
+
+    theme.setTheme('dark')
+
+    expect(root.dataset.theme).toBe('dark')
+    expect(theme.getPreference()).toBe('dark')
+  })
+
+  it('keeps an explicit choice when only writes fail', () => {
+    const storage = createStorage()
+    storage.setItem('uw-theme', 'light')
+    stubBrowser({ ...storage, setItem: blockedStorage().setItem })
+
+    theme.setTheme('dark')
+
+    expect(theme.getPreference()).toBe('dark')
+  })
+})
+
+describe('without a DOM', () => {
+  it('reports the default preference and theme', () => {
+    expect(theme.getPreference()).toBe('system')
+    expect(theme.resolve()).toBe('light')
+  })
+})
