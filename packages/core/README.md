@@ -209,7 +209,10 @@ The theme runtime manages theme preferences and syncs changes across browser tab
 
 ```ts
 import {
+  getPalette,
   getPreference,
+  palettes,
+  setPalette,
   setTheme,
   resolve,
   subscribe,
@@ -226,9 +229,16 @@ setTheme("dark");
 const activeTheme = resolve();
 
 // Subscribe to changes (this tab, other tabs and system OS switches)
-const unsubscribe = subscribe((newTheme) => {
-  console.log("Active theme changed to:", newTheme);
+const unsubscribe = subscribe((newTheme, newPalette) => {
+  console.log("Now showing:", newTheme, newPalette);
 });
+
+// Get or set the palette (stored in localStorage under 'uw-palette')
+const palette = getPalette();
+setPalette("unlit");
+
+// Names for a theme picker: [{ name: "unmown", light: "Unmown", dark: "Untamed" }, ...]
+const options = palettes;
 
 // Read computed CSS variable from the DOM
 const primaryColor = readToken("brand-solid");
