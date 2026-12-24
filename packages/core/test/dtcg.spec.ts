@@ -15,7 +15,8 @@ const collectTokens = (group: Group, inheritedType?: string): [string, unknown][
     .flatMap(([, child]) => collectTokens(child as Group, type))
 }
 
-const tokens = collectTokens(JSON.parse(emitDtcg()))
+const document = JSON.parse(emitDtcg())
+const tokens = collectTokens(document)
 const valuesOfType = (type: string) => tokens.filter(([t]) => t === type).map(([, value]) => value)
 
 describe('DTCG 2025.10 values', () => {
@@ -45,5 +46,21 @@ describe('DTCG 2025.10 values', () => {
     for (const value of valuesOfType('duration')) {
       expect(value).toEqual({ value: expect.any(Number), unit: 'ms' })
     }
+  })
+
+  it('converts known values exactly', () => {
+    expect(document.color.light.semantic['danger-on-solid'].$value).toEqual({
+      colorSpace: 'oklch',
+      components: [1, 0, 0],
+      hex: '#ffffff',
+    })
+    expect(document.color.light.primitive['brand-9'].$value).toEqual({
+      colorSpace: 'oklch',
+      components: [0.5952, 0.1616, 138.4873],
+      hex: '#469428',
+    })
+    expect(document.dimension.space['4'].$value).toEqual({ value: 1, unit: 'rem' })
+    expect(document.dimension.space['0'].$value).toEqual({ value: 0, unit: 'px' })
+    expect(document.duration.fast.$value).toEqual({ value: 120, unit: 'ms' })
   })
 })
