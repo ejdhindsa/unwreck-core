@@ -80,7 +80,7 @@ If you're using Tailwind v4, import the theme definition in your main stylesheet
 @import "@unwreck/core/tailwind";
 ```
 
-This registers all token aliases under `--color-*`, `--radius-*`, `--font-*`, and gives you the `@custom-variant dark` matching `[data-theme="dark"]`.
+This maps the tokens to Tailwind utilities for color, radius, shadow, type (`text-*`, `font-*`, `leading-*`, `tracking-*`), motion (`duration-*`, `ease-*`), stacking (`z-modal`) and breakpoints. It also gives you the `@custom-variant dark` matching `[data-theme="dark"]`.
 
 ### 4. Vite Plugin (Prevent Flash of Unstyled Theme)
 
