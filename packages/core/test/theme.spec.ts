@@ -160,4 +160,33 @@ describe('subscribe', () => {
 
     expect(onThemeChange.mock.calls).toEqual([['dark'], ['light']])
   })
+
+  it('leaves every subscriber on the final theme when one of them changes it', () => {
+    stubBrowser(createStorage())
+    const onThemeChange = vi.fn()
+
+    theme.subscribe((activeTheme) => {
+      if (activeTheme === 'dark') theme.setTheme('light')
+    })
+    theme.subscribe(onThemeChange)
+    theme.setTheme('dark')
+
+    expect(onThemeChange).toHaveBeenLastCalledWith('light')
+  })
+
+  it('does not call subscribers added or removed during a change', () => {
+    stubBrowser(createStorage())
+    const lateSubscriber = vi.fn()
+    const removedSubscriber = vi.fn()
+
+    theme.subscribe(() => {
+      unsubscribeRemoved()
+      theme.subscribe(lateSubscriber)
+    })
+    const unsubscribeRemoved = theme.subscribe(removedSubscriber)
+    theme.setTheme('dark')
+
+    expect(lateSubscriber).not.toHaveBeenCalled()
+    expect(removedSubscriber).not.toHaveBeenCalled()
+  })
 })

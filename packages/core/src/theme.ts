@@ -57,12 +57,14 @@ export function setTheme(preference: ThemePreference): void {
     unsavedPreference = preference
   }
 
-  const resolvedTheme = resolve(preference)
-  apply(resolvedTheme)
+  apply(resolve(preference))
 
   // The storage event only fires in other tabs, so listeners in this tab need a direct call.
-  for (const notify of themeListeners) {
-    notify(resolvedTheme)
+  // They may subscribe, unsubscribe or set the theme again, so copy the list and resolve each time.
+  for (const notify of [...themeListeners]) {
+    if (themeListeners.has(notify)) {
+      notify(resolve())
+    }
   }
 }
 
