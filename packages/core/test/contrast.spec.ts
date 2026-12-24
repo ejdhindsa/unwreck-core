@@ -1,7 +1,7 @@
 import { formatHex, wcagContrast } from 'culori'
 import { describe, expect, it } from 'vitest'
 import { baseSemanticNames, ink, resolve, scaleNames, step, THEMES } from '../src/generate/resolve'
-import { paletteNames } from '../src/source/palette-names'
+import { paletteList, paletteNames } from '../src/source/palette-names'
 
 const MODES = paletteNames.flatMap((palette) => {
   return THEMES.map((activeTheme) => ({ palette, activeTheme }))
@@ -99,13 +99,17 @@ describe.each(MODES)('semantic pairings ($palette, $activeTheme)', ({ palette, a
 })
 
 describe('palette colors', () => {
-  it.each([
-    ['unburnt', 'light', '#aa2704'],
-    ['unburnt', 'dark', '#76b68c'],
-    ['unlit', 'light', '#2f63b5'],
-    ['unlit', 'dark', '#a5d0f8'],
-  ] as const)('%s %s keeps its brand color exact', (palette, activeTheme, expected) => {
-    expect(formatHex(resolve('brand-solid', activeTheme, palette))).toBe(expected)
+  it('keeps the chosen brand colors exact', () => {
+    expect(formatHex(resolve('brand-solid', 'light', 'unburnt'))).toBe('#aa2704')
+    expect(formatHex(resolve('brand-solid', 'dark', 'unburnt'))).toBe('#76b68c')
+    expect(formatHex(resolve('brand-solid', 'light', 'unlit'))).toBe('#2f63b5')
+    expect(formatHex(resolve('brand-solid', 'dark', 'unlit'))).toBe('#a5d0f8')
+  })
+
+  it.each(paletteList)('lists the brand colors of $name', ({ name, brand }) => {
+    for (const activeTheme of THEMES) {
+      expect(brand[activeTheme]).toBe(formatHex(resolve('brand-solid', activeTheme, name)))
+    }
   })
 })
 

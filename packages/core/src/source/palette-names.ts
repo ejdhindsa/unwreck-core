@@ -1,7 +1,22 @@
 export const paletteList = [
-  { name: 'unmown', light: 'Unmown', dark: 'Untamed' },
-  { name: 'unburnt', light: 'Unburnt', dark: 'Unmoored' },
-  { name: 'unlit', light: 'Unclouded', dark: 'Unlit' },
+  {
+    name: 'unmown',
+    light: 'Unmown',
+    dark: 'Untamed',
+    brand: { light: '#469428', dark: '#469428' },
+  },
+  {
+    name: 'unburnt',
+    light: 'Unburnt',
+    dark: 'Unmoored',
+    brand: { light: '#aa2704', dark: '#76b68c' },
+  },
+  {
+    name: 'unlit',
+    light: 'Unclouded',
+    dark: 'Unlit',
+    brand: { light: '#2f63b5', dark: '#a5d0f8' },
+  },
 ] as const
 
 export type PaletteName = (typeof paletteList)[number]['name']
