@@ -106,8 +106,8 @@ export default defineConfig({
 
 The color system is built from 6 primary scales. Each scale defines light and dark modes across 12 perceptual steps:
 
-- **`brand`** (Anchor: `#439124`): Primary brand accents.
-- **`neutral`** (Derived from brand with low chroma): Warm, brand tinted structural grays.
+- **`brand`** (Anchor: `#439124` in the default palette): Primary brand accents.
+- **`neutral`** (Derived from brand with low chroma in the default palette): Tinted structural grays.
 - **`success`** (Anchor: `#12A150`): Positive states and confirmations (guaranteed dark text on solid).
 - **`warning`** (Anchor: `#D9A000`): Cautions and alerts (guaranteed dark text on solid).
 - **`danger`** (Anchor: `#D62C2C`): Errors and destructive actions (guaranteed light text on solid).
@@ -169,7 +169,10 @@ A palette is a full set of colors with its own light and dark mode:
 
 Light and dark still come from `data-theme`, so the theme runtime and Tailwind's `dark:` variant work with every palette. All palettes pass the same contrast tests.
 
-- Headings use Bricolage Grotesque in every palette. For body text, `unburnt` uses IBM Plex Sans and `unlit` uses Ubuntu Mono. Load these fonts in your app, for example with `@fontsource-variable/ibm-plex-sans` and `@fontsource/ubuntu-mono`. Without them, text uses Inter and JetBrains Mono.
+- Each palette has its own body font. `unburnt` uses IBM Plex Sans and `unlit` uses Ubuntu Mono. Load them in your app, for example with `@fontsource-variable/ibm-plex-sans`, `@fontsource/ubuntu-mono/400.css` and `@fontsource/ubuntu-mono/700.css`. Without them, text uses Inter and JetBrains Mono.
+- The heading font is Bricolage Grotesque in every palette. Set it on your headings with `var(--uw-font-display)` or Tailwind's `font-display`. Other headings use the body font.
+- Set `data-palette` on `<html>` only. Nested palettes are not supported. A nested `data-theme` is.
+- `tokens.json` and the TypeScript `tokens` object contain only `unmown`.
 - In `unburnt`, copper is close to `danger` and seagreen is close to `success`. Give status messages an icon or a label as well as a color.
 
 ### 2. Typography & Fonts
@@ -266,7 +269,7 @@ This is a real published npm package, not something you have to clone and build 
 
 Package page: [@unwreck/core on npm](https://www.npmjs.com/package/@unwreck/core)
 
-Check there for the current version and the full list of exported subpaths (`/css`, `/tailwind`, `/reset`, `/fonts.css`, `/theme`, `/vite`, `/tokens.json`). If you're consuming this in another unwreck project, pin to a specific version instead of `latest` for now. Early releases might still shift step values as I tune the contrast solver.
+Check there for the current version and the full list of exported subpaths (`/css`, `/palettes/*`, `/tailwind`, `/reset`, `/fonts.css`, `/theme`, `/vite`, `/tokens.json`). If you're consuming this in another unwreck project, pin to a specific version instead of `latest` for now. Early releases might still shift step values as I tune the contrast solver.
 
 ---
 
