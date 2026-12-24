@@ -34,7 +34,7 @@ All artifacts are built into `packages/core/dist`:
 | **CSS Variables** | `@unwreck/core/css`         | `dist/tokens.css`    | `:root`, `[data-theme="light"]`, and `[data-theme="dark"]` tokens.     |
 | **Tailwind v4**   | `@unwreck/core/tailwind`    | `dist/tailwind.css`  | `@theme inline` mappings and dark mode variant.                        |
 | **CSS Reset**     | `@unwreck/core/reset`       | `dist/reset.css`     | Modern CSS reset with reduced motion defaults.                         |
-| **Fonts**         | `@unwreck/core/fonts.css`   | `dist/fonts/all.css` | Self hosted variable fonts with zero layout shift fallbacks.           |
+| **Fonts**         | `@unwreck/core/fonts.css`   | `dist/fonts/all.css` | Self hosted variable fonts with metric matched fallbacks.              |
 | **TypeScript**    | `@unwreck/core`             | `dist/index.js`      | Strongly typed token values, `cssVar()` helper, and `TokenName` union. |
 | **Theme Runtime** | `@unwreck/core/theme`       | `dist/theme.js`      | Theme preference getter/setter, listeners, and DOM reader.             |
 | **Vite Plugin**   | `@unwreck/core/vite`        | `dist/vite.js`       | Injects blocking theme initialization script into `<head>`.            |
@@ -147,10 +147,10 @@ var(--uw-{scale}-on-solid)    /* Solved accessible text on solid fill */
 
 ### 2. Typography & Fonts
 
-Three self hosted variable font families, with fallback metric overrides (`ascent-override`, `descent-override`, `size-adjust`) pre calculated so there's no layout shift:
+Three self hosted variable font families, with fallback metric overrides (`ascent-override`, `descent-override`, `size-adjust`) matched to each font so text barely moves when the font loads:
 
 - **Sans:** Inter (`--uw-font-sans`)
-- **Display:** Bricolage Grotesque (`--uw-font-display`)
+- **Display:** Bricolage Grotesque (`--uw-font-display`). Its letter widths change with font size, so its fallback is tuned for bold headings at 48px and is within about 4% from 24px to 80px.
 - **Mono:** JetBrains Mono (`--uw-font-mono`)
 
 Font sizes from `2xl` through `6xl` use fluid viewport clamping (`clamp(...)`) so they scale smoothly between mobile and desktop.
