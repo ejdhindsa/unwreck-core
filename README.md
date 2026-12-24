@@ -70,7 +70,7 @@ Or via plain CSS:
 @import "@unwreck/core/css";
 ```
 
-The reset lives in `@layer base`, so your own unlayered CSS and Tailwind utilities always override it, in any import order.
+The reset lives in `@layer base`, so your own unlayered CSS and Tailwind utilities override it in any import order. The exceptions are its two `!important` rules, for `[hidden]` and for reduced motion.
 
 ### 3. Tailwind CSS v4 Setup
 

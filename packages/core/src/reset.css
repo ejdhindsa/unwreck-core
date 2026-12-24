@@ -1,7 +1,6 @@
-/*
- * Declare only `base` here. A full layer order would push Tailwind's `properties` layer
- * above `utilities` when this file loads first.
- */
+/* Matches the start of Tailwind's layer order, so the order holds when this file loads first. */
+@layer properties, theme, base;
+
 @layer base {
   *,
   *::before,
@@ -95,19 +94,20 @@
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
+}
 
-  [hidden] {
-    display: none !important;
-  }
+/* Unlayered, because layers reverse the priority of !important. */
+[hidden] {
+  display: none !important;
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
