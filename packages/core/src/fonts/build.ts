@@ -6,6 +6,7 @@ interface FontRole {
   role: 'sans' | 'display' | 'mono'
   family: string
   file: string
+  italicFile?: string
   weight: string
   pinnedAxes?: Record<string, number>
   fallback: {
@@ -24,6 +25,7 @@ export const FONT_DEFINITIONS: FontRole[] = [
     role: 'sans',
     family: 'Inter Variable',
     file: 'Inter.woff2',
+    italicFile: 'Inter-Italic.woff2',
     weight: '100 900',
     // Browsers set opsz from the font size, which turns large text into Inter Display.
     pinnedAxes: { opsz: 14 },
@@ -58,6 +60,7 @@ export const FONT_DEFINITIONS: FontRole[] = [
     role: 'mono',
     family: 'JetBrains Mono Variable',
     file: 'JetBrainsMono.woff2',
+    italicFile: 'JetBrainsMono-Italic.woff2',
     weight: '100 800',
     fallback: {
       name: 'JetBrains Mono Fallback',
@@ -73,16 +76,38 @@ export const FONT_DEFINITIONS: FontRole[] = [
 
 const quoteFontName = (fontName: string) => `'${fontName}'`
 
-const subsetFileName = (font: FontRole, subset: FontSubset) =>
-  font.file.replace('.woff2', `-${subset.name}.woff2`)
+interface FontFace {
+  fileName: string
+  style: 'normal' | 'italic'
+  subset: FontSubset
+}
 
-function generateFontCss(font: FontRole, subsets: FontSubset[]): string {
-  const fontFaces = subsets.map(
-    (subset) => `@font-face {
+async function createFontFaces(sourceDir: string, font: FontRole): Promise<FontFace[]> {
+  const styles = [
+    { file: font.file, style: 'normal' as const },
+    ...(font.italicFile ? [{ file: font.italicFile, style: 'italic' as const }] : []),
+  ]
+  const fontFaces: FontFace[] = []
+
+  for (const { file, style } of styles) {
+    const subsets = await splitFont(readFileSync(join(sourceDir, file)), font.pinnedAxes)
+
+    for (const subset of subsets) {
+      const fileName = file.replace('.woff2', `-${subset.name}.woff2`)
+      fontFaces.push({ fileName, style, subset })
+    }
+  }
+
+  return fontFaces
+}
+
+function generateFontCss(font: FontRole, fontFaces: FontFace[]): string {
+  const fontFaceRules = fontFaces.map(
+    ({ fileName, style, subset }) => `@font-face {
   font-family: ${quoteFontName(font.family)};
-  src: url('./${subsetFileName(font, subset)}') format('woff2');
+  src: url('./${fileName}') format('woff2');
   font-weight: ${font.weight};
-  font-style: normal;
+  font-style: ${style};
   font-display: swap;
   unicode-range: ${subset.unicodeRange};
 }
@@ -95,7 +120,7 @@ function generateFontCss(font: FontRole, subsets: FontSubset[]): string {
     ...font.stack,
   ].join(', ')
 
-  return `${fontFaces.join('\n')}
+  return `${fontFaceRules.join('\n')}
 @font-face {
   font-family: ${quoteFontName(font.fallback.name)};
   src: local('${font.fallback.local}');
@@ -117,11 +142,11 @@ export async function buildFonts(sourceDir: string, outputDir: string): Promise<
   const fontCssBlocks: string[] = []
 
   for (const font of FONT_DEFINITIONS) {
-    const subsets = await splitFont(readFileSync(join(sourceDir, font.file)), font.pinnedAxes)
-    const css = generateFontCss(font, subsets)
+    const fontFaces = await createFontFaces(sourceDir, font)
+    const css = generateFontCss(font, fontFaces)
 
-    for (const subset of subsets) {
-      writeFileSync(join(outputDir, subsetFileName(font, subset)), subset.data)
+    for (const { fileName, subset } of fontFaces) {
+      writeFileSync(join(outputDir, fileName), subset.data)
     }
     writeFileSync(join(outputDir, `${font.role}.css`), css)
     fontCssBlocks.push(css)
