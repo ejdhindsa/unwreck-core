@@ -189,7 +189,7 @@ setTheme("dark");
 // Resolve current theme against system preference: 'light' | 'dark'
 const activeTheme = resolve();
 
-// Subscribe to changes (syncs across tabs and system OS switches)
+// Subscribe to changes (this tab, other tabs and system OS switches)
 const unsubscribe = subscribe((newTheme) => {
   console.log("Active theme changed to:", newTheme);
 });

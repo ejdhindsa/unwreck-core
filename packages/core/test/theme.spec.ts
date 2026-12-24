@@ -91,3 +91,44 @@ describe('without a DOM', () => {
     expect(theme.resolve()).toBe('light')
   })
 })
+
+describe('subscribe', () => {
+  it('reports changes made in the same tab until unsubscribed', () => {
+    stubBrowser(createStorage())
+    const onThemeChange = vi.fn()
+
+    const unsubscribe = theme.subscribe(onThemeChange)
+    theme.setTheme('dark')
+    expect(onThemeChange.mock.calls).toEqual([['dark']])
+
+    unsubscribe()
+    theme.setTheme('light')
+    expect(onThemeChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps two subscriptions of one callback independent', () => {
+    stubBrowser(createStorage())
+    const onThemeChange = vi.fn()
+
+    const unsubscribeFirst = theme.subscribe(onThemeChange)
+    theme.subscribe(onThemeChange)
+    unsubscribeFirst()
+    theme.setTheme('dark')
+
+    expect(onThemeChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports changes from other tabs and from the system', () => {
+    const storage = createStorage()
+    const { browserWindow, systemThemeQuery } = stubBrowser(storage)
+    const onThemeChange = vi.fn()
+    theme.subscribe(onThemeChange)
+
+    systemThemeQuery.matches = true
+    systemThemeQuery.dispatchEvent(new Event('change'))
+    storage.setItem('uw-theme', 'light')
+    browserWindow.dispatchEvent(Object.assign(new Event('storage'), { key: 'uw-theme' }))
+
+    expect(onThemeChange.mock.calls).toEqual([['dark'], ['light']])
+  })
+})
