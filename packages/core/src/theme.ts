@@ -4,22 +4,38 @@ export { themeInitScript } from './theme-init'
 
 const LOCAL_STORAGE_KEY = 'uw-theme'
 
+// Set only when storage rejects a write, so the choice still holds until the page reloads.
+let unsavedPreference: ThemePreference | null = null
+
+const isServer = () => typeof window === 'undefined'
+
 const getSystemThemeQuery = () => {
   return window.matchMedia('(prefers-color-scheme: dark)')
 }
 
 export function getPreference(): ThemePreference {
-  const storedValue = localStorage.getItem(LOCAL_STORAGE_KEY)
-
-  if (storedValue === 'light' || storedValue === 'dark') {
-    return storedValue
+  if (isServer()) {
+    return 'system'
   }
 
-  return 'system'
+  if (unsavedPreference) {
+    return unsavedPreference
+  }
+
+  try {
+    const storedValue = localStorage.getItem(LOCAL_STORAGE_KEY)
+    return storedValue === 'light' || storedValue === 'dark' ? storedValue : 'system'
+  } catch {
+    return 'system'
+  }
 }
 
 export function resolve(preference: ThemePreference = getPreference()): ResolvedTheme {
   if (preference === 'system') {
+    if (isServer()) {
+      return 'light'
+    }
+
     const isSystemDark = getSystemThemeQuery().matches
     return isSystemDark ? 'dark' : 'light'
   }
@@ -28,10 +44,15 @@ export function resolve(preference: ThemePreference = getPreference()): Resolved
 }
 
 export function setTheme(preference: ThemePreference): void {
-  if (preference === 'system') {
-    localStorage.removeItem(LOCAL_STORAGE_KEY)
-  } else {
-    localStorage.setItem(LOCAL_STORAGE_KEY, preference)
+  try {
+    if (preference === 'system') {
+      localStorage.removeItem(LOCAL_STORAGE_KEY)
+    } else {
+      localStorage.setItem(LOCAL_STORAGE_KEY, preference)
+    }
+    unsavedPreference = null
+  } catch {
+    unsavedPreference = preference
   }
 
   const resolvedTheme = resolve(preference)
@@ -68,6 +89,7 @@ export function subscribe(onThemeChange: (theme: ResolvedTheme) => void): () => 
   const onStorageChange = (event: StorageEvent) => {
     // event.key is null when localStorage.clear() is invoked in another window/tab
     if (event.key === LOCAL_STORAGE_KEY || event.key === null) {
+      unsavedPreference = null
       sync()
     }
   }
