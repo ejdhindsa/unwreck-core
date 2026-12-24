@@ -4,7 +4,7 @@ import { duration, easing } from '../source/motion'
 import { radius } from '../source/radius'
 import { shadow } from '../source/shadow'
 import { space } from '../source/space'
-import { fontSize, fontWeight, letterSpacing, lineHeight } from '../source/typography'
+import { fontRoles, fontSize, fontWeight, letterSpacing, lineHeight } from '../source/typography'
 import { accentPattern, semanticDark, semanticLight } from './semantic'
 
 export type Theme = 'light' | 'dark'
@@ -184,14 +184,13 @@ export function semanticVars(theme: Theme): Record<string, string> {
 }
 
 export function tokenNames(): string[] {
-  const nonColorTokens = [
-    ...Object.keys(space).map((key) => `space-${key}`),
-    ...Object.keys(radius).map((key) => `radius-${key}`),
-    ...['shadow-sm', 'shadow-md', 'shadow-lg'],
-    ...Object.keys(duration).map((key) => `duration-${key}`),
-    ...Object.keys(easing).map((key) => `easing-${key}`),
-    ...Object.keys(fontSize).map((key) => `font-size-${key}`),
+  const variableNames = [
+    ...Object.keys(semanticVars('light')),
+    ...Object.keys(primitiveColorVars('light')),
+    ...Object.keys(shadowVars('light')),
+    ...Object.keys(staticVars()),
+    ...fontRoles.map((role) => `--uw-font-${role}`),
   ]
 
-  return [...semanticNames, ...nonColorTokens]
+  return variableNames.map((variableName) => variableName.slice('--uw-'.length))
 }
