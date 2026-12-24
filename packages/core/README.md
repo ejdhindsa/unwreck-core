@@ -120,12 +120,14 @@ The color system is built from 6 primary scales. Each scale defines light and da
 | **4**  | Component Surface Hover  | Hover state for cards and subtle buttons (`*-bg-hover`)                                        |
 | **5**  | Component Surface Active | Active/pressed state for subtle elements (`--uw-bg-surface-active`)                            |
 | **6**  | Subtle Border            | Low contrast dividers and separators (`--uw-border-subtle`)                                    |
-| **7**  | Component Border         | Standard inputs, card outlines, checkboxes (`--uw-border-default`, `*-border`)                 |
-| **8**  | Strong Border            | Hovered borders, active input outlines (`--uw-border-strong`)                                  |
+| **7**  | Component Border         | Card outlines, decorative borders (`--uw-border-default`, `*-border`)                          |
+| **8**  | Strong Border            | Hovered card outlines, stronger separators (`--uw-border-strong`)                              |
 | **9**  | Solid Accent             | Primary buttons, filled badges (`*-solid`), guaranteed 4.5:1 minimum against `*-on-solid`      |
 | **10** | Solid Accent Hover       | Hovered state for primary buttons (`*-solid-hover`), same 4.5:1 minimum against `*-on-solid`   |
 | **11** | High-Contrast Text       | Colored badges, link text, labels (`*-fg`), guaranteed 4.5:1 minimum against steps 1 to 3      |
 | **12** | Maximum-Contrast Text    | Primary body text, headings (`--uw-fg-default`), guaranteed 7.0:1 minimum against steps 1 to 2 |
+
+Steps 6 to 8 are below 3:1 on some surfaces, so do not use them as the only edge of a control. For inputs, checkboxes and other controls use `--uw-border-control`. It is solved to reach 3:1 (WCAG 1.4.11) on every `--uw-bg-*` surface in both themes. `--uw-focus-ring` reaches 3:1 on the same surfaces.
 
 #### Universal Accent Pattern (7 Tokens per Scale)
 

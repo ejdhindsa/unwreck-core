@@ -1,6 +1,14 @@
 import { wcagContrast } from 'culori'
 import { describe, expect, it } from 'vitest'
-import { ink, resolve, scaleNames, step, THEMES, type Theme } from '../src/generate/resolve'
+import {
+  baseSemanticNames,
+  ink,
+  resolve,
+  scaleNames,
+  step,
+  THEMES,
+  type Theme,
+} from '../src/generate/resolve'
 
 const calculateContrastRatio = (foregroundColor: string, backgroundColor: string): number => {
   const contrastRatio = wcagContrast(foregroundColor, backgroundColor)
@@ -40,6 +48,7 @@ describe.each(THEMES)('scale invariants (%s)', (activeTheme: Theme) => {
 
 describe.each(THEMES)('semantic pairings (%s)', (activeTheme: Theme) => {
   const BACKGROUND_TOKENS = ['bg-canvas', 'bg-subtle', 'bg-surface'] as const
+  const SURFACE_TOKENS = baseSemanticNames.filter((tokenName) => tokenName.startsWith('bg-'))
   const FOREGROUND_TOKENS = [
     'fg-heading',
     'fg-default',
@@ -59,12 +68,20 @@ describe.each(THEMES)('semantic pairings (%s)', (activeTheme: Theme) => {
     }
   })
 
-  it('focus-ring clears WCAG 1.4.11 against the canvas', () => {
-    const resolvedFocusRing = resolve('focus-ring', activeTheme)
-    const resolvedCanvas = resolve('bg-canvas', activeTheme)
-
-    expect(calculateContrastRatio(resolvedFocusRing, resolvedCanvas)).toBeGreaterThanOrEqual(3)
-  })
+  it.each(['focus-ring', 'border-control'])(
+    '%s clears WCAG 1.4.11 on every surface',
+    (indicatorToken) => {
+      for (const surfaceToken of SURFACE_TOKENS) {
+        expect(
+          calculateContrastRatio(
+            resolve(indicatorToken, activeTheme),
+            resolve(surfaceToken, activeTheme),
+          ),
+          surfaceToken,
+        ).toBeGreaterThanOrEqual(3)
+      }
+    },
+  )
 
   it.each(scaleNames)('%s accent pattern is self-consistent', (scaleName) => {
     const resolvedAccentForeground = resolve(`${scaleName}-fg`, activeTheme)
