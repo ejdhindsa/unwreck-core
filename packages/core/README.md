@@ -33,6 +33,7 @@ All distribution artifacts are exported under subpaths:
 | :---------------- | :-------------------------- | :------------------- | :--------------------------------------------------------------------- |
 | **CSS Variables** | `@unwreck/core/css`         | `dist/tokens.css`    | `:root`, `[data-theme="light"]`, and `[data-theme="dark"]` tokens.     |
 | **Tailwind v4**   | `@unwreck/core/tailwind`    | `dist/tailwind.css`  | `@theme inline` mappings and dark mode variant.                        |
+| **Palettes**      | `@unwreck/core/palettes/*`  | `dist/palettes/*`    | Extra color palettes, one file each.                                   |
 | **CSS Reset**     | `@unwreck/core/reset`       | `dist/reset.css`     | Modern CSS reset with reduced motion defaults.                         |
 | **Fonts**         | `@unwreck/core/fonts.css`   | `dist/fonts/all.css` | Self hosted variable fonts with metric matched fallbacks.              |
 | **TypeScript**    | `@unwreck/core`             | `dist/index.js`      | Strongly typed token values, `cssVar()` helper, and `TokenName` union. |
@@ -144,6 +145,32 @@ var(--uw-{scale}-solid-hover) /* Step 10: solid fill hover */
 var(--uw-{scale}-fg)          /* Step 11: readable text on subtle surfaces */
 var(--uw-{scale}-on-solid)    /* Solved accessible text on solid fill */
 ```
+
+#### Palettes
+
+A palette is a full set of colors with its own light and dark mode:
+
+| `data-palette`     | Light     | Dark     | Brand color                |
+| :----------------- | :-------- | :------- | :------------------------- |
+| `unmown` (default) | Unmown    | Untamed  | Green                      |
+| `unburnt`          | Unburnt   | Unmoored | Copper, seagreen in dark   |
+| `unlit`            | Unclouded | Unlit    | Deep blue, ice blue in dark |
+
+`unmown` is part of `@unwreck/core/css`. Import the others when you need them, and set the attribute on `<html>`:
+
+```css
+@import "@unwreck/core/css";
+@import "@unwreck/core/palettes/unlit";
+```
+
+```html
+<html data-palette="unlit"></html>
+```
+
+Light and dark still come from `data-theme`, so the theme runtime and Tailwind's `dark:` variant work with every palette. All palettes pass the same contrast tests.
+
+- `unlit` sets its text in Ubuntu Mono. Load that font in your app, for example with `@fontsource/ubuntu-mono`. Without it, text uses JetBrains Mono.
+- In `unburnt`, copper is close to `danger` and seagreen is close to `success`. Give status messages an icon or a label as well as a color.
 
 ### 2. Typography & Fonts
 
