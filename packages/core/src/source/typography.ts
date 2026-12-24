@@ -7,6 +7,8 @@ const fluid = (min: number, max: number) => {
   return `clamp(${min}rem, ${intercept.toFixed(4)}rem + ${(slope * 100).toFixed(4)}vw, ${max}rem)`
 }
 
+export const fontRoles = ['sans', 'display', 'mono'] as const
+
 export const fontSize = {
   xs: '0.75rem',
   sm: '0.875rem',
