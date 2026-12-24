@@ -2,9 +2,11 @@ import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import { themeInitScript } from '../src/theme-init'
 
-const runInitScript = (readStorage: () => string | null, isSystemDark: boolean) => {
-  const dataset: { theme?: string } = {}
-
+const runInitScript = (
+  readStorage: (key: string) => string | null,
+  isSystemDark: boolean,
+  dataset: { theme?: string; palette?: string } = {},
+) => {
   runInNewContext(themeInitScript, {
     get localStorage() {
       return { getItem: readStorage }
@@ -36,5 +38,17 @@ describe('theme init script', () => {
     }
 
     expect(runInitScript(denyAccess, isSystemDark)).toBe(expected)
+  })
+
+  it.each([
+    ['unlit', undefined, 'unlit'],
+    ['unlit', 'unburnt', 'unlit'],
+    [null, 'unburnt', 'unburnt'],
+    ['unknown', undefined, undefined],
+  ])('stored palette %s with markup palette %s gives %s', (stored, markup, expected) => {
+    const dataset = { palette: markup }
+    runInitScript((key) => (key === 'uw-palette' ? stored : null), false, dataset)
+
+    expect(dataset.palette).toBe(expected)
   })
 })
