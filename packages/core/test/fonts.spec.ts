@@ -75,13 +75,25 @@ describe('font sources', () => {
 describe('built fonts', () => {
   const readFontFaces = (role: string) => {
     const css = readFileSync(join(outputDir, `${role}.css`), 'utf8')
-    const faces = css.matchAll(/url\('\.\/(.+?)'\)[^}]*?unicode-range: (.+?);/g)
+    const faces = css.matchAll(
+      /url\('\.\/(.+?)'\)[^}]*?font-style: (.+?);[^}]*?unicode-range: (.+?);/g,
+    )
 
-    return [...faces].map(([, file = '', unicodeRange = '']) => {
+    return [...faces].map(([, file = '', style = '', unicodeRange = '']) => {
       const data = readFileSync(join(outputDir, file))
-      return { file, data, range: parseUnicodeRange(unicodeRange) }
+      return { file, style, data, range: parseUnicodeRange(unicodeRange) }
     })
   }
+
+  const SHIPPED_STYLES = FONT_DEFINITIONS.flatMap(({ role, file, italicFile }) => [
+    { role, style: 'normal', file },
+    ...(italicFile ? [{ role, style: 'italic', file: italicFile }] : []),
+  ])
+
+  it('ships italics for the sans and mono fonts', () => {
+    const italicRoles = SHIPPED_STYLES.filter(({ style }) => style === 'italic')
+    expect(italicRoles.map(({ role }) => role)).toEqual(['sans', 'mono'])
+  })
 
   it('pins the optical size of Inter to its text design', () => {
     const inter = openFont(join(outputDir, 'Inter-latin.woff2'))
@@ -90,12 +102,17 @@ describe('built fonts', () => {
     expect(inter.copyright).toContain('The Inter Project Authors')
   })
 
-  it.each(FONT_DEFINITIONS)('$role subsets keep every character exactly once', ({ role, file }) => {
-    const shipped = readFontFaces(role).flatMap(({ data }) => supportedCharacters(data))
-    const source = supportedCharacters(readFileSync(join(sourceDir, file)))
+  it.each(SHIPPED_STYLES)(
+    '$role $style subsets keep every character exactly once',
+    ({ role, style, file }) => {
+      const shipped = readFontFaces(role)
+        .filter((face) => face.style === style)
+        .flatMap(({ data }) => supportedCharacters(data))
+      const source = supportedCharacters(readFileSync(join(sourceDir, file)))
 
-    expect(shipped.toSorted((a, b) => a - b)).toEqual(source.toSorted((a, b) => a - b))
-  })
+      expect(shipped.toSorted((a, b) => a - b)).toEqual(source.toSorted((a, b) => a - b))
+    },
+  )
 
   it.each(FONT_DEFINITIONS)('$role unicode ranges cover their files', ({ role }) => {
     for (const { file, data, range } of readFontFaces(role)) {
@@ -106,7 +123,7 @@ describe('built fonts', () => {
 
   it('keeps the files for English text under 200 KB', () => {
     const latinBytes = FONT_DEFINITIONS.flatMap(({ role }) => readFontFaces(role))
-      .filter(({ file }) => file.endsWith('-latin.woff2'))
+      .filter(({ file, style }) => style === 'normal' && file.endsWith('-latin.woff2'))
       .reduce((total, { data }) => total + data.length, 0)
 
     expect(latinBytes).toBeLessThan(200 * 1024)
