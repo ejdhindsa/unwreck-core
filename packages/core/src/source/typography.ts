@@ -1,3 +1,5 @@
+import type { PaletteName } from './palette-names'
+
 const MIN_VW = 25 // rem — 400px
 const MAX_VW = 80 // rem — 1280px
 
@@ -8,6 +10,11 @@ const fluid = (min: number, max: number) => {
 }
 
 export const fontRoles = ['sans', 'display', 'mono'] as const
+
+// JetBrains Mono ships in fonts.css. Ubuntu Mono does not, so apps load it themselves.
+export const paletteFonts: Partial<Record<PaletteName, string>> = {
+  unlit: "'Ubuntu Mono', 'JetBrains Mono Variable', 'JetBrains Mono Fallback', monospace",
+}
 
 export const fontSize = {
   xs: '0.75rem',

@@ -26,6 +26,8 @@
     },
     "./css": "./dist/tokens.css",
     "./tailwind": "./dist/tailwind.css",
+    "./palettes/unburnt": "./dist/palettes/unburnt.css",
+    "./palettes/unlit": "./dist/palettes/unlit.css",
     "./reset": "./dist/reset.css",
     "./tokens.json": "./dist/tokens.json",
     "./fonts.css": "./dist/fonts/all.css",
