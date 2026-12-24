@@ -200,12 +200,12 @@ const primaryColor = readToken("brand-solid");
 
 ---
 
-## Verification
-
-All contrast invariants, perceptual bounds, and entrypoint types are verified automatically before every build and publish via Vitest and publint.
-
----
-
 ## License
 
 The code is MIT licensed. The bundled fonts are licensed separately under the [SIL Open Font License 1.1](https://openfontlicense.org).
+
+---
+
+## Verification
+
+All contrast invariants, perceptual bounds, and entrypoint types are verified automatically before every build and publish via Vitest and publint.
